@@ -1,8 +1,16 @@
-import type { ProGrantListener, PurchaseResult, PurchasesOfferings } from './purchases.types';
+import type {
+  ProGrantListener,
+  ProRevokeListener,
+  ProSyncResult,
+  PurchaseResult,
+  PurchasesOfferings,
+} from './purchases.types';
 
 export { PRO_ENTITLEMENT_ID } from './purchases.constants';
 export type {
   ProGrantListener,
+  ProRevokeListener,
+  ProSyncResult,
   PurchaseResult,
   PurchasesOffering,
   PurchasesOfferings,
@@ -16,6 +24,15 @@ export async function initPurchases(): Promise<void> {
 
 export function setProGrantListener(_listener: ProGrantListener): void {
   // Native RevenueCat registers the real listener. Tests and web no-op unless purchases.web overrides it.
+}
+
+export function setProRevokeListener(_listener: ProRevokeListener): void {
+  // Native / web register the real listener. Tests keep this no-op.
+}
+
+/** No store on the base stub — leave local Pro state untouched. */
+export async function syncProEntitlement(): Promise<ProSyncResult> {
+  return { synced: false, isPro: false };
 }
 
 export async function getCustomerInfo(): Promise<null> {

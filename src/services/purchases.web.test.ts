@@ -35,6 +35,9 @@ import {
   presentCustomerCenter,
   purchasePackageByIdentifier,
   restoreAdFreePurchases,
+  setProGrantListener,
+  setProRevokeListener,
+  syncProEntitlement,
 } from './purchases.web';
 
 describe('purchases.web service', () => {
@@ -140,6 +143,56 @@ describe('purchases.web service', () => {
     const result = await purchasePackageByIdentifier('lifetime');
     expect(result.success).toBe(true);
     expect(result.isPro).toBe(true);
+  });
+
+  it('refuses to charge a different tier when the selected package is missing', async () => {
+    mockPurchases.getOfferings.mockResolvedValueOnce({
+      current: {
+        identifier: 'default',
+        availablePackages: [
+          {
+            identifier: '$rc_monthly',
+            packageType: '$rc_monthly',
+            rcBillingProduct: { currentPrice: { formattedPrice: '$0.99' } },
+          },
+        ],
+      },
+    });
+
+    const result = await purchasePackageByIdentifier('lifetime');
+    expect(result.success).toBe(false);
+    expect(result.error).toMatch(/lifetime plan is not available/i);
+    expect(mockPurchases.purchase).not.toHaveBeenCalled();
+  });
+
+  describe('syncProEntitlement', () => {
+    it('grants Pro when the web entitlement is active', async () => {
+      const onGrant = vi.fn();
+      const onRevoke = vi.fn();
+      setProGrantListener(onGrant);
+      setProRevokeListener(onRevoke);
+      mockPurchases.getCustomerInfo.mockResolvedValueOnce({
+        entitlements: { active: { 'TallyHo Pro': {} } },
+      });
+
+      await expect(syncProEntitlement()).resolves.toEqual({ synced: true, isPro: true });
+      expect(onGrant).toHaveBeenCalledTimes(1);
+      expect(onRevoke).not.toHaveBeenCalled();
+    });
+
+    it('revokes Pro after a successful fetch with no entitlement', async () => {
+      const onGrant = vi.fn();
+      const onRevoke = vi.fn();
+      setProGrantListener(onGrant);
+      setProRevokeListener(onRevoke);
+      mockPurchases.getCustomerInfo.mockResolvedValueOnce({
+        entitlements: { active: {} },
+      });
+
+      await expect(syncProEntitlement()).resolves.toEqual({ synced: true, isPro: false });
+      expect(onRevoke).toHaveBeenCalledTimes(1);
+      expect(onGrant).not.toHaveBeenCalled();
+    });
   });
 
   it('links customer email and passes customerEmail to purchase when provided', async () => {

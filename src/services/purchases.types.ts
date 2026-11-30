@@ -39,3 +39,11 @@ export interface PurchasesOfferings {
 }
 
 export type ProGrantListener = () => void;
+/** Called only after a successful store fetch that confirms Pro is inactive. */
+export type ProRevokeListener = () => void;
+
+export interface ProSyncResult {
+  /** True when customer info was fetched successfully from the store SDK. */
+  synced: boolean;
+  isPro: boolean;
+}

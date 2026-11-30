@@ -11,6 +11,9 @@ import {
   purchasePackage,
   purchasePackageByIdentifier,
   restoreAdFreePurchases,
+  setProGrantListener,
+  setProRevokeListener,
+  syncProEntitlement,
 } from './purchases';
 import { PRO_ENTITLEMENT_ID as entitlementFromConstants } from './purchases.constants';
 
@@ -26,6 +29,9 @@ describe('purchases base service fallbacks', () => {
     await expect(initPurchases()).resolves.toBeUndefined();
     await expect(getCustomerInfo()).resolves.toBeNull();
     await expect(getOfferings()).resolves.toBeNull();
+    await expect(syncProEntitlement()).resolves.toEqual({ synced: false, isPro: false });
+    expect(() => setProGrantListener(() => undefined)).not.toThrow();
+    expect(() => setProRevokeListener(() => undefined)).not.toThrow();
 
     // Fail-closed: the base stub must never grant Pro (TALLYHO-P follow-up).
     const pResult = await purchasePackage();

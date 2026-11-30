@@ -8,6 +8,8 @@ import { trackEvent } from './analytics';
 import { PRO_ENTITLEMENT_ID } from './purchases.constants';
 import type {
   ProGrantListener,
+  ProRevokeListener,
+  ProSyncResult,
   PurchaseResult,
   PurchasesOffering,
   PurchasesOfferings,
@@ -17,6 +19,16 @@ import type {
 export const ANONYMOUS_USER_STORAGE_KEY = 'tallyho_web_app_user_id';
 
 let purchasesInstance: Purchases | null = null;
+let onProGranted: ProGrantListener | null = null;
+let onProRevoked: ProRevokeListener | null = null;
+
+export function setProGrantListener(listener: ProGrantListener): void {
+  onProGranted = listener;
+}
+
+export function setProRevokeListener(listener: ProRevokeListener): void {
+  onProRevoked = listener;
+}
 
 export function getAnonymousUserId(): string {
   if (typeof window === 'undefined') {
@@ -66,6 +78,36 @@ export async function getCustomerInfo(): Promise<CustomerInfo | null> {
   } catch (err) {
     logError('[Purchases Web] Failed to fetch customer info:', err);
     return null;
+  }
+}
+
+function hasProEntitlement(customerInfo: CustomerInfo | null | undefined): boolean {
+  return Boolean(customerInfo?.entitlements?.active?.[PRO_ENTITLEMENT_ID]);
+}
+
+/**
+ * Aligns local Pro with RevenueCat Web Billing. Revokes only after a successful
+ * fetch confirms the entitlement is inactive — never on init/network failure.
+ */
+export async function syncProEntitlement(): Promise<ProSyncResult> {
+  const p = await initPurchases();
+  if (!p) {
+    return { synced: false, isPro: false };
+  }
+
+  try {
+    const customerInfo = await p.getCustomerInfo();
+    const isPro = hasProEntitlement(customerInfo);
+    if (isPro) {
+      onProGranted?.();
+    } else {
+      onProRevoked?.();
+    }
+    trackEvent('pro_entitlement_synced', { isPro });
+    return { synced: true, isPro };
+  } catch (err) {
+    logError('[Purchases Web] Entitlement sync failed:', err);
+    return { synced: false, isPro: false };
   }
 }
 
@@ -154,7 +196,7 @@ export async function purchasePackageByIdentifier(
       return { success: false, isPro: false, error: 'No offerings available.' };
     }
 
-    let targetPkg = current.availablePackages.find((pkg) => {
+    const targetPkg = current.availablePackages.find((pkg) => {
       if (tier === 'lifetime') {
         return pkg.identifier === '$rc_lifetime' || pkg.packageType === PackageType.Lifetime;
       }
@@ -167,12 +209,13 @@ export async function purchasePackageByIdentifier(
       return false;
     });
 
-    if (!targetPkg && current.availablePackages.length > 0) {
-      targetPkg = current.availablePackages[0];
-    }
-
+    // Never charge a different tier than the one the buyer selected.
     if (!targetPkg) {
-      return { success: false, isPro: false, error: `Package not found for tier: ${tier}` };
+      return {
+        success: false,
+        isPro: false,
+        error: `The ${tier} plan is not available right now. Please choose another plan or try again later.`,
+      };
     }
 
     trackEvent('web_checkout_started', { tier, package: targetPkg.identifier, hasEmail: Boolean(cleanEmail) });
@@ -182,9 +225,10 @@ export async function purchasePackageByIdentifier(
       ...(cleanEmail ? { customerEmail: cleanEmail } : {}),
     });
 
-    const isPro = Boolean(result.customerInfo?.entitlements?.active?.[PRO_ENTITLEMENT_ID]);
+    const isPro = hasProEntitlement(result.customerInfo);
 
     if (isPro) {
+      onProGranted?.();
       trackEvent('purchase_success', { tier, isPro: true, platform: 'web' });
       return { success: true, isPro: true };
     }
@@ -226,9 +270,10 @@ export async function restoreAdFreePurchases(email?: string): Promise<PurchaseRe
     }
 
     const customerInfo = await p.getCustomerInfo();
-    const isPro = Boolean(customerInfo?.entitlements?.active?.[PRO_ENTITLEMENT_ID]);
+    const isPro = hasProEntitlement(customerInfo);
 
     if (isPro) {
+      onProGranted?.();
       return { success: true, isPro: true };
     }
 
@@ -276,8 +321,4 @@ export async function presentCustomerCenter(): Promise<boolean> {
     logError('[Purchases Web] Failed to open customer center:', err);
     return false;
   }
-}
-
-export function setProGrantListener(_listener: ProGrantListener): void {
-  // Web purchases update the settings store at the call site. There is no native customer-info listener.
 }

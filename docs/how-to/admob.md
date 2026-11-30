@@ -1,6 +1,6 @@
 # How to ship AdMob banners
 
-Android shows a non-personalized Google AdMob banner on the home screen and the game-over sheet. iOS and web keep the house-ad card. Pro (`isAdFree`) and the ad-blocker toggle hide the network banner. A no-fill, a consent denial, or a missing production unit falls back to the house-ad rotation in `AD_CONFIG.houseAds`.
+Android shows a non-personalized Google AdMob banner on the home screen and the game-over sheet. iOS and web keep the house-ad card. Pro (`isAdFree`) and the ad-blocker toggle hide the network banner. While consent/SDK init runs, and on a no-fill, a consent denial, or a missing production unit, the slot keeps the house-ad rotation in `AD_CONFIG.houseAds` so the placement stays monetized.
 
 The scoring screen never mounts `AdBannerCard`.
 

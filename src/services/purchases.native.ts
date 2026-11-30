@@ -7,7 +7,9 @@ import { logError, logInfo, logWarn } from '../utils/logger';
 import { isExpectedBillingError, readErrorFields, textOf } from '../utils/sentry';
 import { trackEvent } from './analytics';
 import { PRO_ENTITLEMENT_ID } from './purchases.constants';
-import type { ProGrantListener, PurchaseResult } from './purchases.types';
+import type { ProGrantListener, ProRevokeListener, ProSyncResult, PurchaseResult } from './purchases.types';
+
+type OfferingCurrent = NonNullable<PurchasesOfferings['current']>;
 
 let isInitialized = false;
 /** Latches after a missing key or a failed configure so we do not call the native SDK again (TALLYHO-Y/Z). */
@@ -31,10 +33,16 @@ function purchasesDisabledResult(): PurchaseResult {
 }
 
 let onProGranted: ProGrantListener | null = null;
+let onProRevoked: ProRevokeListener | null = null;
 
 /** Registered from the app root so this module does not import the settings store. */
 export function setProGrantListener(listener: ProGrantListener): void {
   onProGranted = listener;
+}
+
+/** Registered from the app root. Only invoked after a successful store fetch confirms Pro is inactive. */
+export function setProRevokeListener(listener: ProRevokeListener): void {
+  onProRevoked = listener;
 }
 
 /**
@@ -98,6 +106,36 @@ export function checkProEntitlement(customerInfo: CustomerInfo): boolean {
     return false;
   }
   return Boolean(customerInfo.entitlements.active[PRO_ENTITLEMENT_ID]);
+}
+
+/**
+ * Pulls the latest customer info and aligns local Pro with the store.
+ * Grants when the entitlement is active. Revokes only after a successful fetch that
+ * confirms it is inactive — never on network/config failures (keeps offline Pro).
+ */
+export async function syncProEntitlement(): Promise<ProSyncResult> {
+  if (!(await ensureConfigured())) {
+    return { synced: false, isPro: false };
+  }
+
+  try {
+    const customerInfo = await Purchases.getCustomerInfo();
+    const isPro = checkProEntitlement(customerInfo);
+    if (isPro) {
+      onProGranted?.();
+    } else {
+      onProRevoked?.();
+    }
+    trackEvent('pro_entitlement_synced', { isPro });
+    return { synced: true, isPro };
+  } catch (err) {
+    if (isExpectedBillingError(err, { message: '[RevenueCat] Entitlement sync failed:' })) {
+      logInfo('[RevenueCat] Entitlement sync skipped (expected store state)');
+    } else {
+      logError('[RevenueCat] Entitlement sync failed:', err);
+    }
+    return { synced: false, isPro: false };
+  }
 }
 
 /** Retrieves the current customer info from RevenueCat. */
@@ -215,6 +253,19 @@ function isBillingNotAllowedError(error: { code?: unknown; message?: string }): 
   );
 }
 
+function findPackageForTier(
+  current: OfferingCurrent,
+  tier: 'lifetime' | 'yearly' | 'monthly',
+): PurchasesPackage | undefined {
+  if (tier === 'lifetime') {
+    return current.lifetime || current.availablePackages.find((p) => p.packageType === PACKAGE_TYPE.LIFETIME);
+  }
+  if (tier === 'yearly') {
+    return current.annual || current.availablePackages.find((p) => p.packageType === PACKAGE_TYPE.ANNUAL);
+  }
+  return current.monthly || current.availablePackages.find((p) => p.packageType === PACKAGE_TYPE.MONTHLY);
+}
+
 /** Purchases a package tier by identifier ('lifetime' | 'yearly' | 'monthly'). */
 export async function purchasePackageByIdentifier(
   tier: 'lifetime' | 'yearly' | 'monthly',
@@ -227,48 +278,30 @@ export async function purchasePackageByIdentifier(
   try {
     const offerings = await getOfferings();
     const current = offerings?.current;
-    if (current) {
-      let targetPkg: PurchasesPackage | undefined;
-      if (tier === 'lifetime') {
-        targetPkg = current.lifetime || current.availablePackages.find((p) => p.packageType === PACKAGE_TYPE.LIFETIME);
-      } else if (tier === 'yearly') {
-        targetPkg = current.annual || current.availablePackages.find((p) => p.packageType === PACKAGE_TYPE.ANNUAL);
-      } else if (tier === 'monthly') {
-        targetPkg = current.monthly || current.availablePackages.find((p) => p.packageType === PACKAGE_TYPE.MONTHLY);
-      }
-
-      if (!targetPkg && current.availablePackages.length > 0) {
-        targetPkg = current.availablePackages[0];
-      }
-
-      if (targetPkg) {
-        return await purchasePackage(targetPkg);
-      }
+    if (!current) {
+      return { success: false, isPro: false, error: 'Plans are unavailable right now. Please try again shortly.' };
     }
-    return purchaseAdFreePackage();
+
+    const targetPkg = findPackageForTier(current, tier);
+    if (!targetPkg) {
+      // Never charge a different tier than the one the buyer selected.
+      return {
+        success: false,
+        isPro: false,
+        error: `The ${tier} plan is not available right now. Please choose another plan or try again later.`,
+      };
+    }
+
+    return await purchasePackage(targetPkg);
   } catch (err: unknown) {
     const error = readErrorFields(err);
     return { success: false, isPro: false, error: error.message || 'Purchase failed' };
   }
 }
 
-/** Purchases the default Ad-Free lifetime package via RevenueCat. */
+/** Purchases the lifetime Ad-Free package via RevenueCat. Never substitutes a subscription tier. */
 export async function purchaseAdFreePackage(): Promise<PurchaseResult> {
-  if (!(await ensureConfigured())) {
-    return purchasesDisabledResult();
-  }
-
-  try {
-    const offerings = await getOfferings();
-    if (offerings?.current?.availablePackages && offerings.current.availablePackages.length > 0) {
-      const pkg = offerings.current.availablePackages[0];
-      return await purchasePackage(pkg);
-    }
-    return { success: false, isPro: false, error: 'No offering packages available' };
-  } catch (err: unknown) {
-    const error = readErrorFields(err);
-    return { success: false, isPro: false, error: error.message || 'Purchase failed' };
-  }
+  return purchasePackageByIdentifier('lifetime');
 }
 
 /** Restores previous purchases via RevenueCat (Google Play Store receipt or cross-platform email lookup). */

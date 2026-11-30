@@ -4,7 +4,7 @@ import { ThemeProvider } from '@gv-tech/ui-native';
 import * as Sentry from '@sentry/react-native';
 import { Stack } from 'expo-router';
 import { useEffect } from 'react';
-import { Image, Platform, useColorScheme } from 'react-native';
+import { AppState, Image, Platform, useColorScheme } from 'react-native';
 
 import logoHorizontalDark from '../assets/logo-horizontal-dark.png';
 import logoHorizontal from '../assets/logo-horizontal.png';
@@ -14,7 +14,12 @@ import { HeaderBackButton } from '../src/components/HeaderBackButton';
 import { HeaderCloseButton } from '../src/components/HeaderCloseButton';
 import { PALETTE } from '../src/constants/colors';
 import { initAnalytics } from '../src/services/analytics';
-import { setProGrantListener } from '../src/services/purchases';
+import {
+  initPurchases,
+  setProGrantListener,
+  setProRevokeListener,
+  syncProEntitlement,
+} from '../src/services/purchases';
 import { hydrateStorage } from '../src/services/storage';
 import { useGameStore } from '../src/stores/useGameStore';
 import { usePlayerLibraryStore } from '../src/stores/usePlayerLibraryStore';
@@ -25,6 +30,9 @@ import { AppToaster } from '../src/utils/toast';
 initAppSentry();
 setProGrantListener(() => {
   useSettingsStore.getState().purchaseRemoveAds();
+});
+setProRevokeListener(() => {
+  useSettingsStore.getState().resetAdFreeStatus();
 });
 
 function useIsDark(): boolean {
@@ -96,11 +104,29 @@ export default Sentry.wrap(function RootLayout() {
       loadInitialData();
       loadPlayers();
       loadSettings();
+      // Configure RevenueCat early and align local Pro with the store so
+      // reinstalls, cross-device buys, and expired subscriptions stay correct.
+      await initPurchases();
+      if (cancelled) {
+        return;
+      }
+      await syncProEntitlement();
     })();
     return () => {
       cancelled = true;
     };
   }, [loadInitialData, loadPlayers, loadSettings]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        void syncProEntitlement();
+      }
+    });
+    return () => {
+      subscription.remove();
+    };
+  }, []);
 
   return (
     <ErrorBoundary>
