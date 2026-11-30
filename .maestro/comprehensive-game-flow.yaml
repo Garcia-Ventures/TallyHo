@@ -1,12 +1,14 @@
+# Golden path: Uno preset → scoreboard keypad → Play Mode → round log → End → Rematch
 appId: com.gventureshq.tallyho
 ---
 - launchApp
-- assertVisible: "Tally Ho"
+- assertVisible: "Start a Game"
+- assertVisible: "Rulebook Presets"
 
 # 1. Launch Preset Game Setup (Uno)
 - tapOn: "Uno"
 - assertVisible: "New Game Setup"
-- assertVisible: "Single Round Winner"
+- assertVisible: "Lowest under 500"
 
 # 2. Start Match
 - tapOn: "🚀 Start Match"
@@ -25,22 +27,22 @@ appId: com.gventureshq.tallyho
 - tapOn: "0"
 - tapOn: "Save Round Score"
 
-# 5. Flip to Play Mode & Score Round 2
+# 5. Flip to Play Mode & Score Round 2 (keep under Uno's 500 race-low target)
 - tapOn: "🎮 Enter Play Mode →"
-- assertVisible: "Turn"
+- assertVisible: "Turn-by-Turn Play Mode"
 - tapOn: "5"
 - tapOn: "0"
-- tapOn: "0"
-- tapOn: "Log Points"
+- tapOn: "✓ Submit Round Score"
 
-# 6. View Match History Log
-- tapOn: "📋 Scoreboard"
+# 6. View Round History Log
+- tapOn: "📋 Dashboard"
 - tapOn: "📜 Log"
 - assertVisible: "Round 1"
-- tapOn: "✕"
+- tapOn: "Done"
 
 # 7. Complete Match & Verify Game Night Champion
 - tapOn: "🏆 End"
+- tapOn: "End Match"
 - assertVisible: "Game Night Champion"
 - assertVisible: "🔄 Rematch"
 

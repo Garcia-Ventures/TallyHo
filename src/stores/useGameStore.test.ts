@@ -13,7 +13,7 @@ describe('useGameStore', () => {
     });
   });
 
-  it('creates a new game session and opens play mode', () => {
+  it('creates a new game session on the scoreboard (not play mode)', () => {
     const store = useGameStore.getState();
     store.createGame({
       name: 'Test Uno Match',
@@ -32,7 +32,7 @@ describe('useGameStore', () => {
     expect(active?.players.length).toBe(2);
     expect(active?.rounds.length).toBe(1);
     expect(active?.id.startsWith('game_')).toBe(true);
-    expect(useGameStore.getState().isPlayMode).toBe(true);
+    expect(useGameStore.getState().isPlayMode).toBe(false);
   });
 
   it('loads initial data from storage when active game exists', () => {

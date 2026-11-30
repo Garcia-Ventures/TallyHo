@@ -74,7 +74,7 @@ Install the Maestro CLI:
 curl -fsSL "https://get.maestro.mobile.dev" | bash
 ```
 
-### Running Maestro Flow
+### Running Maestro Golden Paths
 
 1. Start your local Android emulator or iOS simulator:
 
@@ -84,18 +84,24 @@ curl -fsSL "https://get.maestro.mobile.dev" | bash
    bun run ios
    ```
 
-2. Execute the match flow test:
+2. Execute the golden-path flows:
 
    ```bash
+   # Custom Match → Play Mode → End → Victory
    maestro test .maestro/match-flow.yaml
+
+   # Uno preset → scoreboard keypad → Play Mode → round log → Rematch
+   maestro test .maestro/comprehensive-game-flow.yaml
    ```
 
-### What the Maestro Flow Verifies
+`bun run validate:e2e` (and CI) checks Maestro YAML syntax **and** that each `tapOn` / `assertVisible` selector still appears in `app/` or `src/` UI source, so copy drift fails the gate before a simulator run.
 
-- App launches and displays the paper-and-ink canvas.
-- Custom game creation with player setup.
-- Play Mode navigation, keypad score entry, and round submission.
-- End match flow, confetti victory screen, and rematch navigation.
+### What the Maestro Flows Verify
+
+- Home canvas shows **Start a Game** / **Rulebook Presets**.
+- Custom match creation and Uno preset setup with default players.
+- Scoreboard keypad entry (`+ Score` → Save Round Score) and Play Mode submit.
+- Round history log, end-match victory, and rematch navigation.
 
 ---
 

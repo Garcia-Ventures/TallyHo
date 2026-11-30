@@ -1,7 +1,9 @@
+# Golden path: Custom Match → Play Mode → score → End → Victory
 appId: com.gventureshq.tallyho
 ---
 - launchApp
-- assertVisible: "Tally Ho"
+- assertVisible: "Start a Game"
+- assertVisible: "Rulebook Presets"
 
 # 1. Start New Match Setup
 - tapOn: "+ Custom Match"
@@ -16,11 +18,13 @@ appId: com.gventureshq.tallyho
 - tapOn: "🎮 Enter Play Mode →"
 
 # 4. Input Turn Scores via Keypad
+- assertVisible: "Turn-by-Turn Play Mode"
 - tapOn: "5"
 - tapOn: "0"
 - tapOn: "✓ Submit Round Score"
 
 # 5. End Match & Verify Victory Screen
 - tapOn: "🏆 End"
+- tapOn: "End Match"
 - assertVisible: "Game Night Champion"
-- assertVisible: "Rematch"
+- assertVisible: "🔄 Rematch"
