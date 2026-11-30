@@ -32,9 +32,9 @@ function setOptionalAndroidFeatures(androidManifest) {
 }
 
 function withOptionalAndroidFeatures(config) {
-  return withAndroidManifest(config, (config) => {
-    config.modResults = setOptionalAndroidFeatures(config.modResults);
-    return config;
+  return withAndroidManifest(config, (pluginConfig) => {
+    pluginConfig.modResults = setOptionalAndroidFeatures(pluginConfig.modResults);
+    return pluginConfig;
   });
 }
 
