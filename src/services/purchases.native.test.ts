@@ -10,6 +10,7 @@ const { mockNativePurchases, mockRevenueCatUI } = vi.hoisted(() => {
       purchasePackage: vi.fn(),
       restorePurchases: vi.fn(),
       logIn: vi.fn(),
+      addCustomerInfoUpdateListener: vi.fn(),
     },
     mockRevenueCatUI: {
       presentPaywallIfNeeded: vi.fn(),
@@ -62,6 +63,9 @@ import {
   presentCustomerCenter,
   purchasePackageByIdentifier,
   restoreAdFreePurchases,
+  setProGrantListener,
+  setProRevokeListener,
+  syncProEntitlement,
 } from './purchases.native';
 
 async function loadFreshPurchasesModule() {
@@ -124,6 +128,68 @@ describe('purchases.native service', () => {
     const result = await purchasePackageByIdentifier('lifetime');
     expect(result.success).toBe(true);
     expect(result.isPro).toBe(true);
+  });
+
+  it('refuses to charge a different tier when the selected package is missing', async () => {
+    const monthlyOnly = { identifier: 'com.gventureshq.tallyho.monthly', packageType: 'MONTHLY' };
+    mockNativePurchases.getOfferings.mockResolvedValueOnce({
+      current: {
+        identifier: 'default',
+        monthly: monthlyOnly,
+        availablePackages: [monthlyOnly],
+      },
+    });
+
+    const result = await purchasePackageByIdentifier('lifetime');
+    expect(result.success).toBe(false);
+    expect(result.isPro).toBe(false);
+    expect(result.error).toMatch(/lifetime plan is not available/i);
+    expect(mockNativePurchases.purchasePackage).not.toHaveBeenCalled();
+  });
+
+  describe('syncProEntitlement', () => {
+    it('grants Pro when the store entitlement is active', async () => {
+      const onGrant = vi.fn();
+      const onRevoke = vi.fn();
+      setProGrantListener(onGrant);
+      setProRevokeListener(onRevoke);
+      mockNativePurchases.getCustomerInfo.mockResolvedValueOnce({
+        entitlements: { active: { 'TallyHo Pro': {} } },
+      });
+
+      const result = await syncProEntitlement();
+      expect(result).toEqual({ synced: true, isPro: true });
+      expect(onGrant).toHaveBeenCalledTimes(1);
+      expect(onRevoke).not.toHaveBeenCalled();
+    });
+
+    it('revokes Pro only after a successful fetch confirms the entitlement is inactive', async () => {
+      const onGrant = vi.fn();
+      const onRevoke = vi.fn();
+      setProGrantListener(onGrant);
+      setProRevokeListener(onRevoke);
+      mockNativePurchases.getCustomerInfo.mockResolvedValueOnce({
+        entitlements: { active: {} },
+      });
+
+      const result = await syncProEntitlement();
+      expect(result).toEqual({ synced: true, isPro: false });
+      expect(onRevoke).toHaveBeenCalledTimes(1);
+      expect(onGrant).not.toHaveBeenCalled();
+    });
+
+    it('leaves local Pro untouched when the store fetch fails', async () => {
+      const onGrant = vi.fn();
+      const onRevoke = vi.fn();
+      setProGrantListener(onGrant);
+      setProRevokeListener(onRevoke);
+      mockNativePurchases.getCustomerInfo.mockRejectedValueOnce(new Error('Error performing request.'));
+
+      const result = await syncProEntitlement();
+      expect(result).toEqual({ synced: false, isPro: false });
+      expect(onGrant).not.toHaveBeenCalled();
+      expect(onRevoke).not.toHaveBeenCalled();
+    });
   });
 
   describe('already-owned recovery (TALLYHO-P)', () => {

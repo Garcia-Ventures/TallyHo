@@ -50,7 +50,8 @@ const DEFAULT_PLAN_OPTIONS: PlanOption[] = [
   {
     id: 'lifetime',
     title: 'Lifetime Access',
-    price: '$4.99',
+    // Placeholder until RevenueCat offerings load — matches house-ad / store copy.
+    price: '$1.99',
     subtext: 'Pay once, keep forever',
     badge: 'BEST VALUE',
     badgeColor: 'bg-chip-mustard text-black',

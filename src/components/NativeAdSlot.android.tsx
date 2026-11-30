@@ -36,10 +36,11 @@ function prepareNonPersonalizedAds(): Promise<boolean> {
   return preparePromise;
 }
 
-export function NativeAdSlot({ unitId, placement, onUnavailable }: NativeAdSlotProps) {
+export function NativeAdSlot({ unitId, placement, onUnavailable, onLoaded }: NativeAdSlotProps) {
   const [ready, setReady] = useState(false);
   const [width, setWidth] = useState(0);
   const impressionTracked = useRef(false);
+  const loadedNotified = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -58,7 +59,16 @@ export function NativeAdSlot({ unitId, placement, onUnavailable }: NativeAdSlotP
     };
   }, [onUnavailable]);
 
+  const notifyLoaded = () => {
+    if (loadedNotified.current) {
+      return;
+    }
+    loadedNotified.current = true;
+    onLoaded?.();
+  };
+
   const trackImpression = () => {
+    notifyLoaded();
     if (impressionTracked.current) {
       return;
     }

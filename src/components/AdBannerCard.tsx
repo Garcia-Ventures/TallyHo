@@ -24,18 +24,26 @@ export function AdBannerCard({ placement = 'home', className = '' }: AdBannerCar
   const settingsLoaded = useSettingsStore((state) => state.settingsLoaded);
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
   const [networkUnavailable, setNetworkUnavailable] = useState(false);
+  const [networkLoaded, setNetworkLoaded] = useState(false);
   const [adContent, setAdContent] = useState<AdContent>(AD_CONFIG.houseAds[0]);
   const impressionKey = useRef<string | null>(null);
-  const onNetworkUnavailable = useCallback(() => setNetworkUnavailable(true), []);
+  const onNetworkUnavailable = useCallback(() => {
+    setNetworkUnavailable(true);
+    setNetworkLoaded(false);
+  }, []);
+  const onNetworkLoaded = useCallback(() => setNetworkLoaded(true), []);
 
   const unitId = nativeAdsSupported ? resolveAndroidBannerUnitId(process.env) : null;
-  const showNetwork =
+  const canAttemptNetwork =
     settingsLoaded &&
     !settings.isAdFree &&
     !settings.isAdBlocked &&
     nativeAdsSupported &&
     Boolean(unitId) &&
     !networkUnavailable;
+  // Only swap the visible card once AdMob has a fill. Until then (and on no-fill),
+  // keep the house-ad card so the slot still monetizes via Pro / sister products.
+  const showNetwork = canAttemptNetwork && networkLoaded;
 
   // Select ad content on mount & track impression.
   // The ref skips a second run of the same placement (React strict mode)
@@ -84,24 +92,6 @@ export function AdBannerCard({ placement = 'home', className = '' }: AdBannerCar
     return null;
   }
 
-  if (showNetwork && unitId) {
-    return (
-      <View className={className}>
-        <Card className="border-border bg-card overflow-visible rounded-2xl border p-5 shadow-xs">
-          <CardContent className="gap-3.5 p-0">
-            <View className="flex-row items-center justify-between">
-              <Badge variant="secondary" className="bg-chip-mustard/20 px-2.5 py-0.5">
-                <Text className="text-chip-mustard text-[9px] font-black tracking-wider uppercase">Ad</Text>
-              </Badge>
-              <Text className="text-muted-foreground text-[10px] font-medium">Supports Free TallyHo</Text>
-            </View>
-            <NativeAdSlot unitId={unitId} placement={placement} onUnavailable={onNetworkUnavailable} />
-          </CardContent>
-        </Card>
-      </View>
-    );
-  }
-
   const handleAction = () => {
     trackEvent('ad_click', {
       adId: adContent.id,
@@ -121,53 +111,86 @@ export function AdBannerCard({ placement = 'home', className = '' }: AdBannerCar
 
   return (
     <View className={className}>
-      <Card className="border-border bg-card rounded-2xl border p-5 shadow-xs">
-        <CardContent className="gap-3.5 p-0">
-          <View className="flex-row items-center justify-between">
-            <Badge
-              variant="secondary"
-              className={isFallback ? 'bg-chip-purple/20 px-2.5 py-0.5' : 'bg-chip-mustard/20 px-2.5 py-0.5'}
-            >
-              <Text
-                className={`text-[9px] font-black tracking-wider uppercase ${
-                  isFallback ? 'text-chip-purple' : 'text-chip-mustard'
-                }`}
+      {/* Keep one NativeAdSlot mounted so a successful fill does not remount the banner. */}
+      {canAttemptNetwork && unitId ? (
+        <View
+          pointerEvents={showNetwork ? 'auto' : 'none'}
+          accessibilityElementsHidden={!showNetwork}
+          importantForAccessibility={showNetwork ? 'yes' : 'no-hide-descendants'}
+          style={showNetwork ? undefined : { position: 'absolute', opacity: 0, left: 0, right: 0, zIndex: -1 }}
+        >
+          <Card className="border-border bg-card overflow-visible rounded-2xl border p-5 shadow-xs">
+            <CardContent className="gap-3.5 p-0">
+              <View className="flex-row items-center justify-between">
+                <Badge variant="secondary" className="bg-chip-mustard/20 px-2.5 py-0.5">
+                  <Text className="text-chip-mustard text-[9px] font-black tracking-wider uppercase">Ad</Text>
+                </Badge>
+                <Text className="text-muted-foreground text-[10px] font-medium">Supports Free TallyHo</Text>
+              </View>
+              <NativeAdSlot
+                unitId={unitId}
+                placement={placement}
+                onUnavailable={onNetworkUnavailable}
+                onLoaded={onNetworkLoaded}
+              />
+            </CardContent>
+          </Card>
+        </View>
+      ) : null}
+
+      {!showNetwork ? (
+        <>
+          <Card className="border-border bg-card rounded-2xl border p-5 shadow-xs">
+            <CardContent className="gap-3.5 p-0">
+              <View className="flex-row items-center justify-between">
+                <Badge
+                  variant="secondary"
+                  className={isFallback ? 'bg-chip-purple/20 px-2.5 py-0.5' : 'bg-chip-mustard/20 px-2.5 py-0.5'}
+                >
+                  <Text
+                    className={`text-[9px] font-black tracking-wider uppercase ${
+                      isFallback ? 'text-chip-purple' : 'text-chip-mustard'
+                    }`}
+                  >
+                    {adContent.badge}
+                  </Text>
+                </Badge>
+
+                <Text className="text-muted-foreground text-[10px] font-medium">Supports Free TallyHo</Text>
+              </View>
+
+              <View className="flex-row items-start gap-3">
+                <View className="bg-chip-mustard/15 mt-0.5 h-9 w-9 items-center justify-center rounded-xl">
+                  {isFallback ? (
+                    <Megaphone size={18} color={PALETTE.chip.purple} />
+                  ) : adContent.linkUrl ? (
+                    <ExternalLink size={18} color={PALETTE.chip.mustard} />
+                  ) : (
+                    <Sparkles size={18} color={PALETTE.chip.mustard} />
+                  )}
+                </View>
+
+                <View className="flex-1 gap-1">
+                  <Text className="text-foreground text-sm font-black">{adContent.title}</Text>
+                  <Text className="text-muted-foreground text-xs leading-relaxed font-medium">
+                    {adContent.description}
+                  </Text>
+                </View>
+              </View>
+
+              <Button
+                onPress={handleAction}
+                variant="outline"
+                className="border-chip-mustard/40 bg-chip-mustard/10 h-10 w-full items-center justify-center rounded-xl"
               >
-                {adContent.badge}
-              </Text>
-            </Badge>
+                <Text className="text-chip-mustard text-xs font-black">{adContent.actionText}</Text>
+              </Button>
+            </CardContent>
+          </Card>
 
-            <Text className="text-muted-foreground text-[10px] font-medium">Supports Free TallyHo</Text>
-          </View>
-
-          <View className="flex-row items-start gap-3">
-            <View className="bg-chip-mustard/15 mt-0.5 h-9 w-9 items-center justify-center rounded-xl">
-              {isFallback ? (
-                <Megaphone size={18} color={PALETTE.chip.purple} />
-              ) : adContent.linkUrl ? (
-                <ExternalLink size={18} color={PALETTE.chip.mustard} />
-              ) : (
-                <Sparkles size={18} color={PALETTE.chip.mustard} />
-              )}
-            </View>
-
-            <View className="flex-1 gap-1">
-              <Text className="text-foreground text-sm font-black">{adContent.title}</Text>
-              <Text className="text-muted-foreground text-xs leading-relaxed font-medium">{adContent.description}</Text>
-            </View>
-          </View>
-
-          <Button
-            onPress={handleAction}
-            variant="outline"
-            className="border-chip-mustard/40 bg-chip-mustard/10 h-10 w-full items-center justify-center rounded-xl"
-          >
-            <Text className="text-chip-mustard text-xs font-black">{adContent.actionText}</Text>
-          </Button>
-        </CardContent>
-      </Card>
-
-      <RemoveAdsModal isOpen={isUpgradeModalOpen} onClose={() => setIsUpgradeModalOpen(false)} />
+          <RemoveAdsModal isOpen={isUpgradeModalOpen} onClose={() => setIsUpgradeModalOpen(false)} />
+        </>
+      ) : null}
     </View>
   );
 }
