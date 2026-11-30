@@ -5,6 +5,22 @@ All notable changes to the TallyHo project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.1](https://github.com/Garcia-Ventures/TallyHo/compare/tally-ho-v1.7.0...tally-ho-v1.7.1) (2026-11-30)
+
+
+### Build System
+
+* **deps-dev:** bump the nativewind group with 2 updates ([#95](https://github.com/Garcia-Ventures/TallyHo/issues/95)) ([294270f](https://github.com/Garcia-Ventures/TallyHo/commit/294270f161fa7a3aa5d6df52ba718d48458f7df4))
+* **deps-dev:** bump the testing group with 2 updates ([#97](https://github.com/Garcia-Ventures/TallyHo/issues/97)) ([0543c6d](https://github.com/Garcia-Ventures/TallyHo/commit/0543c6de92a148d6936e7842725a72359e962e54))
+* **deps:** bump @sentry/react-native ([#96](https://github.com/Garcia-Ventures/TallyHo/issues/96)) ([b4bf60a](https://github.com/Garcia-Ventures/TallyHo/commit/b4bf60acc008b45f3a9fb7014d178c95cd8e95fd))
+* **deps:** bump the expo-sdk group with 6 updates ([#93](https://github.com/Garcia-Ventures/TallyHo/issues/93)) ([38c6d15](https://github.com/Garcia-Ventures/TallyHo/commit/38c6d159950dc9682e90df4f4cca6062e6e6e1dc))
+* **deps:** bump the react-native group across 1 directory with 2 updates ([#94](https://github.com/Garcia-Ventures/TallyHo/issues/94)) ([30a06a7](https://github.com/Garcia-Ventures/TallyHo/commit/30a06a7d79b0e0d9cd650ddcf3ba1cdbf292a147))
+
+
+### Miscellaneous Chores
+
+* configure dependabot dependency grouping for bun ecosystem ([74ff0b1](https://github.com/Garcia-Ventures/TallyHo/commit/74ff0b1a5b1ec5117a95fa7b7b51af06f80c6892))
+
 ## [1.7.0](https://github.com/Garcia-Ventures/TallyHo/compare/tally-ho-v1.6.1...tally-ho-v1.7.0) (2026-11-24)
 
 
