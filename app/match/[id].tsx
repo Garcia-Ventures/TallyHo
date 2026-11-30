@@ -76,7 +76,9 @@ export default function MatchScreen() {
             onOpenScoreKeypad={handleOpenScoreKeypad}
             onOpenRoundHistory={handleOpenRoundHistory}
             onFlipToPlayMode={() => handleToggleFlip(true)}
-            onEndMatch={handleEndMatch}
+            onEndMatch={() => {
+              void handleEndMatch();
+            }}
             onReorderPlayers={reorderPlayers}
           />
         }
@@ -85,7 +87,9 @@ export default function MatchScreen() {
             game={activeGame}
             onScoreSubmitted={handleSubmitScore}
             onFlipToDashboard={() => handleToggleFlip(false)}
-            onEndMatch={handleEndMatch}
+            onEndMatch={() => {
+              void handleEndMatch();
+            }}
           />
         }
       />
