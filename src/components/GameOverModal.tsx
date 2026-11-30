@@ -38,7 +38,8 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({ onClose, game, onR
             {winner ? `${winner.name} Wins!` : 'Match Completed'}
           </Text>
           <Text className="text-muted-foreground text-xs font-semibold">
-            {game.name || 'Match'} • {(game.rounds || []).length} Rounds Logged
+            {game.name || 'Match'} • {(game.rounds || []).length}{' '}
+            {(game.rounds || []).length === 1 ? 'Round' : 'Rounds'} Logged
           </Text>
         </View>
 

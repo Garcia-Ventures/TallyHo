@@ -42,8 +42,94 @@ console.log(
   `\n🔍 Running project validation suite${isFix ? ' (with auto-fix enabled)' : ''}${withCoverage ? ' (with coverage)' : ''}${withBuild ? ' (with production build)' : ''}...\n`,
 );
 
+/** Keypad / chrome labels that are intentionally short and always present in UI code. */
+const MAESTRO_SELECTOR_ALLOWLIST = new Set(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', 'CLR', 'DEL']);
+
 /**
- * Validates YAML syntax for Maestro E2E flow files without external heavy dependencies.
+ * Recursively collect files under a directory matching an extension predicate.
+ */
+function collectSourceFiles(dir, extensions, out = []) {
+  if (!existsSync(dir)) {
+    return out;
+  }
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === 'node_modules' || entry.name === '.git' || entry.name === 'coverage') {
+        continue;
+      }
+      collectSourceFiles(fullPath, extensions, out);
+    } else if (extensions.some((ext) => entry.name.endsWith(ext))) {
+      out.push(fullPath);
+    }
+  }
+  return out;
+}
+
+/**
+ * Build a single haystack of app/src UI source so Maestro selectors can be checked for drift.
+ */
+function loadUiSourceHaystack() {
+  const roots = [join(process.cwd(), 'app'), join(process.cwd(), 'src')];
+  const files = roots.flatMap((root) => collectSourceFiles(root, ['.tsx', '.ts', '.jsx', '.js']));
+  return files.map((file) => readFileSync(file, 'utf8')).join('\n');
+}
+
+/**
+ * True when a Maestro selector is grounded in UI source (exact or static fragments around digits).
+ * Lets "Round 1 in progress" match `Round ${n} in progress` style template source.
+ */
+function selectorGroundedInUi(selector, haystack) {
+  if (haystack.includes(selector)) {
+    return true;
+  }
+  const staticParts = selector
+    .split(/\d+/)
+    .map((part) => part.trim())
+    .filter((part) => part.length >= 2);
+  if (staticParts.length === 0) {
+    return false;
+  }
+  return staticParts.every((part) => haystack.includes(part));
+}
+
+/**
+ * Extract user-facing selector strings from Maestro step documents.
+ */
+function extractMaestroSelectors(stepsDoc) {
+  const selectors = [];
+  const walk = (node) => {
+    if (node === null || node === undefined) {
+      return;
+    }
+    if (Array.isArray(node)) {
+      node.forEach(walk);
+      return;
+    }
+    if (typeof node !== 'object') {
+      return;
+    }
+    for (const [key, value] of Object.entries(node)) {
+      if ((key === 'tapOn' || key === 'assertVisible' || key === 'assertNotVisible') && typeof value === 'string') {
+        selectors.push(value);
+      } else if (
+        (key === 'tapOn' || key === 'assertVisible' || key === 'assertNotVisible') &&
+        value &&
+        typeof value === 'object' &&
+        typeof value.text === 'string'
+      ) {
+        selectors.push(value.text);
+      } else {
+        walk(value);
+      }
+    }
+  };
+  walk(stepsDoc);
+  return selectors;
+}
+
+/**
+ * Validates YAML syntax for Maestro E2E flow files and checks selectors against UI source.
  */
 function validateMaestroFlows() {
   const maestroDir = join(process.cwd(), '.maestro');
@@ -57,6 +143,9 @@ function validateMaestroFlows() {
   }
 
   const errors = [];
+  const uiHaystack = loadUiSourceHaystack();
+  let selectorCount = 0;
+
   for (const file of files) {
     const fullPath = join(maestroDir, file);
     try {
@@ -73,11 +162,31 @@ function validateMaestroFlows() {
         errors.push(`${file}: Expected an appId header and a step list separated by ---`);
         continue;
       }
+      const parsedDocs = [];
       for (const part of documents) {
         const partDoc = parseDocument(part);
         if (partDoc.errors.length > 0) {
           for (const error of partDoc.errors) {
             errors.push(`${file}: ${error.message}`);
+          }
+        } else {
+          parsedDocs.push(partDoc.toJS());
+        }
+      }
+
+      // Second document is the step list for our golden-path flows.
+      const stepsDoc = parsedDocs[1];
+      if (stepsDoc) {
+        const selectors = extractMaestroSelectors(stepsDoc);
+        selectorCount += selectors.length;
+        for (const selector of selectors) {
+          if (MAESTRO_SELECTOR_ALLOWLIST.has(selector)) {
+            continue;
+          }
+          if (!selectorGroundedInUi(selector, uiHaystack)) {
+            errors.push(
+              `${file}: Selector "${selector}" was not found in app/ or src/ UI source (golden path may be stale)`,
+            );
           }
         }
       }
@@ -90,7 +199,7 @@ function validateMaestroFlows() {
     return { passed: false, errors };
   }
 
-  return { passed: true, count: files.length };
+  return { passed: true, count: files.length, selectorCount };
 }
 
 const steps = [
@@ -125,7 +234,10 @@ const steps = [
               result.errors.forEach((err) => console.error(`   - ${err}`));
               return 1;
             }
-            console.log(`   ✓ Verified ${result.count} Maestro flow definition(s)`);
+            console.log(
+              `   ✓ Verified ${result.count} Maestro flow definition(s)` +
+                (result.selectorCount !== undefined ? ` and ${result.selectorCount} UI selector(s)` : ''),
+            );
             return 0;
           },
         },

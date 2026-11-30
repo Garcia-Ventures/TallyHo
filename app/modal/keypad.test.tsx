@@ -46,4 +46,22 @@ describe('keypad route', () => {
     expect(replace).toHaveBeenCalledWith('/modal/game-over');
     expect(useGameStore.getState().activeGame?.status).toBe('COMPLETED');
   });
+
+  it('returns to the match with a single back() when the score does not win', () => {
+    useGameStore.setState({ activeGame: null, matchHistory: [], isPlayMode: false });
+    useGameStore.getState().createGame({
+      name: 'Long Race',
+      scoringMode: 'RACE_HIGH',
+      roundScoringType: 'SINGLE_WINNER',
+      targetScore: 500,
+      players: [{ id: 'p1', name: 'Ada', initials: 'A', color: '#E5A93C' }],
+    });
+
+    render(<KeypadModalRoute />);
+    fireEvent.click(screen.getByRole('button', { name: 'Save Round Score' }));
+
+    expect(back).toHaveBeenCalledTimes(1);
+    expect(replace).not.toHaveBeenCalled();
+    expect(useGameStore.getState().activeGame?.status).toBe('ACTIVE');
+  });
 });

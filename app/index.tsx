@@ -158,7 +158,8 @@ export default function HomeScreen() {
                       <View className="gap-1">
                         <Text className="text-foreground text-base font-black">{game.name}</Text>
                         <Text className="text-muted-foreground text-xs">
-                          {game.rounds.length} Rounds • {game.players.length} Players
+                          {game.rounds.length === 1 ? '1 Round' : `${game.rounds.length} Rounds`} •{' '}
+                          {game.players.length === 1 ? '1 Player' : `${game.players.length} Players`}
                         </Text>
                       </View>
 

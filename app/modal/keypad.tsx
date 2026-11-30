@@ -19,7 +19,6 @@ export default function KeypadModalRoute() {
   return (
     <View className="bg-background flex-1">
       <ScoreKeypadModal
-        onClose={() => router.back()}
         player={player}
         onSubmitScore={(score) => {
           const result = submitRoundScore(score);

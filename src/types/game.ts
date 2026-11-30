@@ -100,12 +100,12 @@ export const GAME_PRESETS: GamePreset[] = [
   {
     id: 'uno',
     name: 'Uno',
-    description: 'Round winner scores remaining card points. Keep totals low or race high!',
+    description: 'Round winner adds remaining card points. First to 500 ends it—lowest total wins.',
     icon: '🎴',
     scoringMode: 'RACE_LOW',
     roundScoringType: 'SINGLE_WINNER',
     defaultTargetScore: 500,
-    badgeText: 'Single Round Winner',
+    badgeText: 'Lowest under 500',
   },
   {
     id: 'pigs',

@@ -8,6 +8,7 @@ import { ScoreboardView } from '../../src/components/ScoreboardView';
 import { nativeSound } from '../../src/services/audio';
 import { useGameStore } from '../../src/stores/useGameStore';
 import type { Player, RoundScore } from '../../src/types/game';
+import { confirmAction } from '../../src/utils/confirm';
 
 export default function MatchScreen() {
   const router = useRouter();
@@ -52,7 +53,15 @@ export default function MatchScreen() {
     }
   };
 
-  const handleEndMatch = () => {
+  const handleEndMatch = async () => {
+    const confirmed = await confirmAction(
+      'End match?',
+      'This will crown a winner from the current scores and archive the match.',
+      'End Match',
+    );
+    if (!confirmed) {
+      return;
+    }
     endMatchManually();
     router.push('/modal/game-over');
   };

@@ -94,7 +94,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 
     set({
       activeGame: newGame,
-      isPlayMode: true,
+      isPlayMode: false,
     });
   },
 

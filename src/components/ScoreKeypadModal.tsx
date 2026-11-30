@@ -7,12 +7,11 @@ import type { Player, RoundScore } from '../types/game';
 import { applyKeypadDigit, ScoreKeypadGrid } from './ScoreKeypadGrid';
 
 interface ScoreKeypadModalProps {
-  onClose: () => void;
   player: Player;
   onSubmitScore: (score: RoundScore) => void;
 }
 
-export const ScoreKeypadModal: React.FC<ScoreKeypadModalProps> = ({ onClose, player, onSubmitScore }) => {
+export const ScoreKeypadModal: React.FC<ScoreKeypadModalProps> = ({ player, onSubmitScore }) => {
   const [pointsStr, setPointsStr] = useState('');
   const [bonusStr, setBonusStr] = useState('');
   const [penaltyStr, setPenaltyStr] = useState('');
@@ -40,14 +39,14 @@ export const ScoreKeypadModal: React.FC<ScoreKeypadModalProps> = ({ onClose, pla
     const bonus = parseInt(bonusStr || '0', 10);
     const penalty = parseInt(penaltyStr || '0', 10);
 
+    // Parent route owns navigation (back to match or replace to game-over).
+    // Do not call onClose() here — that double-pops the stack on web.
     onSubmitScore({
       playerId: player.id,
       points: pts,
       bonusPoints: bonus > 0 ? bonus : undefined,
       penaltyPoints: penalty > 0 ? penalty : undefined,
     });
-
-    onClose();
   };
 
   const content = (

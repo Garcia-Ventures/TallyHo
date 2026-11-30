@@ -37,7 +37,8 @@ export const HistoryLogModal: React.FC<HistoryLogModalProps> = ({ history, onCle
             )}
 
             <Text className="text-muted-foreground text-[10px]">
-              {game.players.length} Players • {game.rounds.length} Rounds Logged
+              {game.players.length === 1 ? '1 Player' : `${game.players.length} Players`} •{' '}
+              {game.rounds.length === 1 ? '1 Round' : `${game.rounds.length} Rounds`} Logged
             </Text>
           </CardContent>
         </Card>

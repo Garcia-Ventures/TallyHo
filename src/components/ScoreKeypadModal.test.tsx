@@ -1,3 +1,4 @@
+import { fireEvent, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -46,14 +47,22 @@ describe('ScoreKeypadModal Component', () => {
   };
 
   it('renders the score pad for the selected player', () => {
-    const handleClose = vi.fn();
     const handleSubmit = vi.fn();
 
-    const html = renderToString(
-      <ScoreKeypadModal onClose={handleClose} player={mockPlayer} onSubmitScore={handleSubmit} />,
-    );
+    const html = renderToString(<ScoreKeypadModal player={mockPlayer} onSubmitScore={handleSubmit} />);
 
     expect(html).toContain('Alice');
     expect(html).toContain('Save Round Score');
+  });
+
+  it('submits the entered points so the parent can navigate once', () => {
+    const handleSubmit = vi.fn();
+
+    render(<ScoreKeypadModal player={mockPlayer} onSubmitScore={handleSubmit} />);
+    fireEvent.click(screen.getByRole('button', { name: '5' }));
+    fireEvent.click(screen.getByRole('button', { name: '0' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Round Score' }));
+
+    expect(handleSubmit).toHaveBeenCalledWith(expect.objectContaining({ playerId: 'p1', points: 50 }));
   });
 });

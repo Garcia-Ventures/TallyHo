@@ -30,6 +30,8 @@ export const ScoreboardView: React.FC<ScoreboardViewProps> = ({
   const currentRounds = game.rounds || [];
   const activeRoundIndex = currentRounds.length > 0 ? currentRounds.length - 1 : 0;
   const activeRound = currentRounds[activeRoundIndex] || { roundNumber: 1, scores: {} };
+  const loggedRoundCount = currentRounds.filter((round) => Object.keys(round.scores).length > 0).length;
+  const hasAnyScores = loggedRoundCount > 0;
 
   const handleMoveOrder = (index: number, direction: 'UP' | 'DOWN') => {
     const targetIdx = direction === 'UP' ? index - 1 : index + 1;
@@ -79,7 +81,7 @@ export const ScoreboardView: React.FC<ScoreboardViewProps> = ({
                 variant="outline"
                 className="border-border bg-popover h-11 min-h-[44px] shrink-0 flex-row items-center justify-center rounded-xl px-3.5 py-0"
               >
-                <Text className="text-foreground text-xs leading-none font-bold">📜 Log ({game.rounds.length})</Text>
+                <Text className="text-foreground text-xs leading-none font-bold">📜 Log ({loggedRoundCount})</Text>
               </Button>
 
               <Button
@@ -96,7 +98,7 @@ export const ScoreboardView: React.FC<ScoreboardViewProps> = ({
         <View className="flex-row flex-wrap gap-2.5">
           {game.players.map((player) => {
             const totalScore = totals[player.id] || 0;
-            const isLeader = player.id === sortedPlayers[0]?.id && game.rounds.length > 0;
+            const isLeader = hasAnyScores && player.id === sortedPlayers[0]?.id;
             const diffFromLeader = totalScore - leaderScore;
             const hasLoggedCurrentRound = Boolean(activeRound.scores[player.id]);
 
