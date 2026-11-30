@@ -10,11 +10,78 @@ updates:
     schedule:
       interval: "monthly"
 
-  # Enable version updates for npm
+  # Enable version updates for bun
   - package-ecosystem: "bun"
     directory: "/"
     schedule:
       interval: "monthly"
+    # Batch related dependencies into a single PR to reduce PR noise.
+    groups:
+      # Expo SDK packages are version-locked to the same SDK release, so update
+      # them together to avoid mismatched expo/* versions.
+      expo-sdk:
+        patterns:
+          - "expo"
+          - "expo-*"
+          - "babel-preset-expo"
+        update-types:
+          - "minor"
+          - "patch"
+
+      # React Native and its companion packages move as a unit with the React
+      # Native version.
+      react-native:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "react-native"
+          - "react-native-*"
+          - "react-native-web"
+        update-types:
+          - "minor"
+          - "patch"
+
+      # The NativeWind / Tailwind CSS stack should stay in sync.
+      nativewind:
+        patterns:
+          - "nativewind"
+          - "react-native-css"
+          - "lightningcss"
+          - "tailwindcss"
+          - "@tailwindcss/postcss"
+          - "autoprefixer"
+          - "postcss"
+        update-types:
+          - "minor"
+          - "patch"
+
+      # Internal GV Tech packages are released together.
+      gv-tech:
+        patterns:
+          - "@gv-tech/*"
+        update-types:
+          - "minor"
+          - "patch"
+
+      # Sentry packages are versioned as a set.
+      sentry:
+        patterns:
+          - "@sentry/*"
+        update-types:
+          - "minor"
+          - "patch"
+
+      # Testing stack updates together.
+      testing:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
+          - "@testing-library/*"
+          - "jsdom"
+        update-types:
+          - "minor"
+          - "patch"
+
     ignore:
       # Pinned for NativeWind v5 / react-native-css: >1.30.1 breaks native
       # bundling with "failed to deserialize ... Specifier, found ()".
