@@ -165,7 +165,7 @@ describe('RemoveAdsModal Component', () => {
     fireEvent.change(screen.getByPlaceholderText('your.email@example.com'), {
       target: { value: 'buyer@example.com' },
     });
-    fireEvent.click(screen.getByText('Unlock TallyHo Pro ($1.99)'));
+    fireEvent.click(screen.getByText('Unlock TallyHo Pro ($4.99)'));
 
     await waitFor(() => {
       expect(restoreAdFreePurchases).toHaveBeenCalled();
