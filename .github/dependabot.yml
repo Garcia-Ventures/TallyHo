@@ -91,6 +91,16 @@ updates:
           - "minor"
           - "patch"
 
+      # RevenueCat SDK and its UI package are versioned in lockstep; keep them
+      # in sync to avoid peer-dependency mismatches between major versions.
+      revenuecat:
+        patterns:
+          - "react-native-purchases"
+          - "react-native-purchases-ui"
+        update-types:
+          - "minor"
+          - "patch"
+
       # Catch-all: batch any remaining bun dependencies not matched above.
       other-bun-deps:
         patterns:
