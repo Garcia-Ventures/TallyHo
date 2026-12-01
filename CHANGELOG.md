@@ -5,6 +5,23 @@ All notable changes to the TallyHo project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.2](https://github.com/Garcia-Ventures/TallyHo/compare/tally-ho-v1.7.1...tally-ho-v1.7.2) (2026-12-01)
+
+
+### Build System
+
+* **deps-dev:** bump autoprefixer ([#98](https://github.com/Garcia-Ventures/TallyHo/issues/98)) ([6ec4316](https://github.com/Garcia-Ventures/TallyHo/commit/6ec4316944a94f24c86335a91000949b354f7908))
+* **deps-dev:** bump vite from 8.3.8 to 8.4.0 ([#100](https://github.com/Garcia-Ventures/TallyHo/issues/100)) ([bde5ca8](https://github.com/Garcia-Ventures/TallyHo/commit/bde5ca838405293c134744f8b396f38047b06e72))
+* **deps:** bump lucide-react from 1.74.0 to 1.82.0 ([#101](https://github.com/Garcia-Ventures/TallyHo/issues/101)) ([0a36067](https://github.com/Garcia-Ventures/TallyHo/commit/0a36067c0e9c78bfdd903c0069eb9e0328ae8981))
+* **deps:** bump the other-bun-deps group across 1 directory with 3 updates ([#106](https://github.com/Garcia-Ventures/TallyHo/issues/106)) ([feef4a4](https://github.com/Garcia-Ventures/TallyHo/commit/feef4a4f4041d4fd27cb8baf99d1be181f3e4e28))
+
+
+### Miscellaneous Chores
+
+* bump dependencies in bun.lock and package.json ([4cbcafd](https://github.com/Garcia-Ventures/TallyHo/commit/4cbcafdeeae3b5774f676d7defa9e3f3b059b358))
+* update grouping and update node ([84d9747](https://github.com/Garcia-Ventures/TallyHo/commit/84d97477b4c5ff44fd7c54865c13419e0a2c638d))
+* upgrade RevenueCat SDK packages to v12 and add dependabot grouping ([1b62dd8](https://github.com/Garcia-Ventures/TallyHo/commit/1b62dd818ee0e75d76cb768a4e2e6bdadbdab9df))
+
 ## [1.7.1](https://github.com/Garcia-Ventures/TallyHo/compare/tally-ho-v1.7.0...tally-ho-v1.7.1) (2026-11-30)
 
 
