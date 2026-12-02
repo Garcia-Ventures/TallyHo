@@ -221,8 +221,18 @@ async function main() {
   } catch (err) {
     // Telemetry must never block the train: report unavailable, exit 0.
     const message = err.message || String(err);
-    console.warn(`Could not fetch EAS build list (telemetry unavailable): ${message.split('\n')[0]}`);
-    const result = { method: 'unavailable', reason: message.split('\n')[0], request: opts.request, requestOk: true };
+    const stderr = err.stderr ? err.stderr.toString('utf8').trim() : '';
+    const firstLine = stderr.split('\n')[0];
+    console.warn(
+      `Could not fetch EAS build list (telemetry unavailable): ${message.split('\n')[0]}${firstLine ? ` | ${firstLine}` : ''}`,
+    );
+    const result = {
+      method: 'unavailable',
+      reason: message.split('\n')[0],
+      cliError: firstLine,
+      request: opts.request,
+      requestOk: true,
+    };
     if (opts.json) {
       console.log(JSON.stringify(result));
     }
@@ -234,7 +244,7 @@ async function main() {
     }
     if (opts.summary) {
       writeStepSummary(
-        '## ❓ EAS Build Quota — unavailable\n\nCould not reach `eas build:list`; quota gate skipped (fail-open). Check Billing → Usage manually.',
+        `## ❓ EAS Build Quota — unavailable\n\nCould not reach \`eas build:list\`; quota gate skipped (fail-open).${firstLine ? ` CLI error: ${firstLine}` : ''} Check Billing → Usage manually.`,
       );
     }
     process.exit(0);
