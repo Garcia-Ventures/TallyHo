@@ -5,6 +5,18 @@ All notable changes to the TallyHo project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.4](https://github.com/Garcia-Ventures/TallyHo/compare/tally-ho-v1.7.3...tally-ho-v1.7.4) (2026-12-14)
+
+
+### Bug Fixes
+
+* include EAS CLI stderr details in telemetry unavailable warning and summary ([7e8dd6a](https://github.com/Garcia-Ventures/TallyHo/commit/7e8dd6ab6aa34f5c09103d19c3d5b8d0e2a625be))
+
+
+### Miscellaneous Chores
+
+* update dependencies and bump project versions ([ad3b983](https://github.com/Garcia-Ventures/TallyHo/commit/ad3b98373bca6eaeb7abb9ecdf139b327cc5ebc9))
+
 ## [1.7.3](https://github.com/Garcia-Ventures/TallyHo/compare/tally-ho-v1.7.2...tally-ho-v1.7.3) (2026-12-02)
 
 
