@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { GameSession } from '../types/game';
@@ -19,8 +20,36 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
 
 describe('native storage hydration', () => {
   beforeEach(() => {
+    vi.restoreAllMocks();
     disk.clear();
     vi.resetModules();
+  });
+
+  it('shares one startup read and never writes unchanged data back', async () => {
+    disk.set('tallyho_match_history', '[]');
+    disk.set('tallyho_settings', '{"soundEnabled":false}');
+    const read = vi.spyOn(AsyncStorage, 'getMany');
+    const write = vi.spyOn(AsyncStorage, 'setItem');
+    const { hydrateStorage, storage } = await import('./storage.native');
+    await Promise.all([hydrateStorage(), hydrateStorage()]);
+    expect(storage.getSettings().soundEnabled).toBe(false);
+    expect(read).toHaveBeenCalledOnce();
+    expect(write).not.toHaveBeenCalled();
+  });
+
+  it('keeps edits and deletions made while the startup snapshot is in flight', async () => {
+    disk.set('tallyho_active_game', '{"id":"old","players":[],"rounds":[]}');
+    disk.set('tallyho_settings', '{"soundEnabled":true}');
+    const { hydrateStorage, storage } = await import('./storage.native');
+    const write = vi.spyOn(AsyncStorage, 'setItem');
+    const loading = hydrateStorage();
+    storage.clearActiveGame();
+    storage.saveSettings({ ...storage.getSettings(), soundEnabled: false });
+    await loading;
+    expect(storage.getActiveGame()).toBeNull();
+    expect(disk.has('tallyho_active_game')).toBe(false);
+    expect(storage.getSettings().soundEnabled).toBe(false);
+    expect(write).toHaveBeenCalledOnce();
   });
 
   it('round-trips an active game through AsyncStorage', async () => {
