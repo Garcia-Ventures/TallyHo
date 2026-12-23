@@ -11,8 +11,6 @@ TallyHo uses [Vitest](https://vitest.dev/) for fast unit and state testing.
 ### Run All Unit Tests
 
 ```bash
-bun test
-# or
 bun run test
 ```
 
@@ -94,7 +92,9 @@ curl -fsSL "https://get.maestro.mobile.dev" | bash
    maestro test .maestro/comprehensive-game-flow.yaml
    ```
 
-`bun run validate:e2e` (and CI) checks Maestro YAML syntax **and** that each `tapOn` / `assertVisible` selector still appears in `app/` or `src/` UI source, so copy drift fails the gate before a simulator run.
+Use `bun run validate:flows` for the same static checks as CI. This runs standard validation and checks YAML and selectors against the source without launching a device. The older `bun run validate:e2e` command remains an alias.
+
+With Maestro installed and a test device connected, `bun run test:e2e` runs all flows against the installed app. These flows create and change matches, so use a test profile.
 
 ### What the Maestro Flows Verify
 

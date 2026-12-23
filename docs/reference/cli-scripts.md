@@ -13,8 +13,12 @@ Complete reference of all development, build, validation, and release scripts de
 | `bun run web`               | Launches the web application in a browser.                                               |
 | `bun run ios`               | Compiles and launches the app on an iOS simulator.                                       |
 | `bun run android`           | Compiles and launches the app on an Android emulator or device.                          |
-| `bun test` / `bun run test` | Runs the test suite via Vitest.                                                          |
+| `bun run test`              | Runs the test suite via Vitest.                                                          |
 | `bun run validate`          | Executes full validation suite (Oxfmt check, Oxlint, TypeScript `tsc --noEmit`, Vitest). |
+| `bun run clean`             | Removes installed packages and local caches while preserving `bun.lock`.                 |
+| `bun run reset`             | Cleans and reinstalls the locked dependencies with `--frozen-lockfile`.                  |
+| `bun run validate:flows`    | Runs validation and static Maestro flow checks without a device.                         |
+| `bun run test:e2e`          | Runs all Maestro flows on a connected test device.                                       |
 | `bun run validate:fix`      | Runs full validation and automatically resolves formatting and mechanical lint issues.   |
 | `bun run format`            | Runs Oxfmt across all project files.                                                     |
 | `bun run lint`              | Runs Oxlint.                                                                             |
@@ -22,6 +26,8 @@ Complete reference of all development, build, validation, and release scripts de
 ---
 
 ## 2. EAS Build & Cloud Deployment Scripts
+
+With asdf, Node 24.22.3 is the default. Node 22.22.3 is a fallback for tools such as `eas` already installed under that version. Check `node --version` and `eas --version` from the repository root. If EAS is missing, run `npm install --global eas-cli` under the default Node version and then `asdf reshim nodejs`.
 
 | Command                      | Profile       | Target Platform | Distribution Track / Artifact                               |
 | :--------------------------- | :------------ | :-------------- | :---------------------------------------------------------- |

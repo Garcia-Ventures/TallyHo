@@ -25,7 +25,7 @@ Flags:
   -c, --coverage    Run unit & component test suite with coverage report
   -b, --build       Run full production web export build (Expo Web)
   -m, --maestro     Validate syntax and structure of Maestro E2E test flows
-  --ci              Run full CI gate (Format Check + Lint + Types + Coverage + Maestro + Build)
+  --ci              Run full CI gate (Format Check + Lint + Types + Coverage + Static Maestro checks + Build)
   -h, --help        Show this help message
 
 Helper Scripts:
@@ -226,7 +226,7 @@ const steps = [
   ...(withMaestro
     ? [
         {
-          name: 'Maestro E2E Flow Syntax',
+          name: 'Maestro flow syntax and selectors (static only)',
           customRunner: () => {
             const result = validateMaestroFlows();
             if (!result.passed) {

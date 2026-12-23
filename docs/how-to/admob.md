@@ -78,6 +78,6 @@ Use [Google's Mobile Ads SDK Play data disclosure](https://developers.google.com
 
 ## Checks
 
-- `bun test src/constants/admob.test.ts src/components/AdBannerCard.test.tsx`
+- `bun run test src/constants/admob.test.ts src/components/AdBannerCard.test.tsx src/components/AdBannerCard.bundle.test.ts src/components/NativeAdSlot.android.test.tsx`
 - On a device, a development build shows Google's **Test Ad** label on home and game over, nothing on the score table, a house card when the ad fails, nothing for Pro, and the house fallback when the ad-blocker toggle is on.
 - Do not click your own live ads. Test ads are safe to click.

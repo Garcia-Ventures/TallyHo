@@ -49,7 +49,7 @@
 
 ### Prerequisites
 
-Ensure you have [Bun](https://bun.sh/) (or Node.js) installed on your system.
+Install [Bun](https://bun.sh/) and Node.js 24. The project pins Node versions in `.tool-versions`.
 
 ### Installation
 
@@ -84,8 +84,10 @@ In the project directory, you can run:
 
 - `bun run dev` / `bun start` — Launches the application development server.
 - `bun run ios` / `bun run android` / `bun run web` — Runs the application on specific platform targets.
-- `bun test` — Executes the test suite using Vitest.
-- `bun run validate` — Runs full validation (Prettier, ESLint, TypeScript types, Vitest).
+- `bun run test` — Executes the test suite using Vitest.
+- `bun run validate` — Runs full validation (Oxfmt, Oxlint, TypeScript types, Vitest).
+- `bun run validate:flows` — Runs validation plus static Maestro checks without a device.
+- `bun run test:e2e` — Runs Maestro against an installed app on a connected test device.
 - `bun run validate:fix` — Automatically fixes formatting and lint issues.
 
 ### EAS Builds & Submission
