@@ -5,6 +5,35 @@ All notable changes to the TallyHo project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0](https://github.com/Garcia-Ventures/TallyHo/compare/tally-ho-v1.7.4...tally-ho-v1.8.0) (2026-12-23)
+
+
+### Features
+
+* reuse saved players and validate match setup ([f9b8970](https://github.com/Garcia-Ventures/TallyHo/commit/f9b8970afe9869a4a1207d99d9d71f95653c309a))
+
+
+### Bug Fixes
+
+* distinguish failed purchase checks from missing Pro access ([daca9b3](https://github.com/Garcia-Ventures/TallyHo/commit/daca9b3e0925bd539dea481b524170bd672e3cb4))
+* ensure correct Metro env variable inlining and update ad slot impression tracking ([4d1b734](https://github.com/Garcia-Ventures/TallyHo/commit/4d1b734ad039fc93b3bc40da7b6585382b00dc10))
+
+
+### Performance Improvements
+
+* avoid redundant startup writes and preserve pending storage changes ([f2ff94f](https://github.com/Garcia-Ventures/TallyHo/commit/f2ff94f3dd7078b56dd772f6826ce7caeac5c48f))
+
+
+### Tests
+
+* limit local worker memory usage and accommodate cold Expo transforms ([bd3c124](https://github.com/Garcia-Ventures/TallyHo/commit/bd3c124850446df3114fec5800b6bb33752da4d8))
+
+
+### Miscellaneous Chores
+
+* bump dependencies in package.json and bun.lock ([dbe7664](https://github.com/Garcia-Ventures/TallyHo/commit/dbe76646041441730f11f523078d103b0c53c004))
+* preserve locked installs and separate static flow checks from device tests ([b223a3e](https://github.com/Garcia-Ventures/TallyHo/commit/b223a3e025812fe8293c74eaecd8631478556ea9))
+
 ## [1.7.4](https://github.com/Garcia-Ventures/TallyHo/compare/tally-ho-v1.7.3...tally-ho-v1.7.4) (2026-12-14)
 
 
