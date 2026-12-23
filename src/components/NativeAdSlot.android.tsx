@@ -92,7 +92,7 @@ export function NativeAdSlot({ unitId, placement, onUnavailable, onLoaded }: Nat
           size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
           width={width}
           requestOptions={{ requestNonPersonalizedAdsOnly: true }}
-          onAdLoaded={trackImpression}
+          onAdLoaded={notifyLoaded}
           onAdImpression={trackImpression}
           onAdClicked={() => {
             trackEvent('ad_click', {

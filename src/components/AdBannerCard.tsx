@@ -33,7 +33,13 @@ export function AdBannerCard({ placement = 'home', className = '' }: AdBannerCar
   }, []);
   const onNetworkLoaded = useCallback(() => setNetworkLoaded(true), []);
 
-  const unitId = nativeAdsSupported ? resolveAndroidBannerUnitId(process.env) : null;
+  // Metro only inlines EXPO_PUBLIC variables accessed directly by name.
+  const unitId = nativeAdsSupported
+    ? resolveAndroidBannerUnitId({
+        EXPO_PUBLIC_SHOW_TEST_ADS: process.env.EXPO_PUBLIC_SHOW_TEST_ADS,
+        EXPO_PUBLIC_ADMOB_BANNER_ANDROID: process.env.EXPO_PUBLIC_ADMOB_BANNER_ANDROID,
+      })
+    : null;
   const canAttemptNetwork =
     settingsLoaded &&
     !settings.isAdFree &&
