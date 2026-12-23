@@ -1,3 +1,4 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -7,7 +8,13 @@ vi.mock('@gv-tech/ui-native', () => ({
       {children}
     </button>
   ),
-  Input: ({ ...props }: React.ComponentProps<'input'>) => <input {...props} />,
+  Input: ({
+    value,
+    placeholder,
+    onChangeText,
+  }: React.ComponentProps<'input'> & { onChangeText: (value: string) => void }) => (
+    <input value={value} placeholder={placeholder} onChange={(event) => onChangeText(event.target.value)} />
+  ),
   Text: ({ children, ...props }: React.ComponentProps<'span'>) => <span {...props}>{children}</span>,
 }));
 
@@ -41,9 +48,37 @@ vi.mock('../services/analytics', () => ({
   trackEvent: vi.fn(),
 }));
 
+vi.mock('../services/audio', () => ({ nativeSound: { playVictoryFanfare: vi.fn() } }));
+vi.mock('../utils/toast', () => ({ showToast: vi.fn() }));
+
+import { restoreAdFreePurchases } from '../services/purchases';
+import { useSettingsStore } from '../stores/useSettingsStore';
 import { RestorePurchaseModal } from './RestorePurchaseModal';
 
 describe('RestorePurchaseModal Component', () => {
+  it('keeps the form open after a failed lookup and grants Pro only on a verified retry', async () => {
+    const close = vi.fn();
+    const restore = vi.mocked(restoreAdFreePurchases);
+    restore
+      .mockResolvedValueOnce({ success: false, isPro: false, error: 'offline' })
+      .mockResolvedValueOnce({ success: false, isPro: false, noEntitlement: true })
+      .mockResolvedValueOnce({ success: true, isPro: true });
+    render(<RestorePurchaseModal isOpen onClose={close} />);
+    fireEvent.change(screen.getByPlaceholderText('your.email@example.com'), { target: { value: ' Ada@Example.com ' } });
+    const submit = () => fireEvent.click(screen.getByText('Restore TallyHo Pro'));
+    submit();
+    expect(await screen.findByText(/Unable to verify/)).toBeDefined();
+    expect(restore).toHaveBeenCalledWith('ada@example.com');
+    submit();
+    expect(await screen.findByText(/No active TallyHo Pro purchase/)).toBeDefined();
+    expect(close).not.toHaveBeenCalled();
+    expect(useSettingsStore.getState().settings.isAdFree).toBe(false);
+    submit();
+    await waitFor(() => expect(close).toHaveBeenCalledOnce());
+    expect(useSettingsStore.getState().settings.isAdFree).toBe(true);
+    useSettingsStore.getState().resetAdFreeStatus();
+  });
+
   it('returns null when isOpen is false', () => {
     const html = renderToString(<RestorePurchaseModal isOpen={false} onClose={vi.fn()} />);
     expect(html).toBe('');

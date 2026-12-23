@@ -289,6 +289,7 @@ describe('purchases.web service', () => {
       const result = await restoreAdFreePurchases('unknown@example.com');
       expect(result.success).toBe(false);
       expect(result.isPro).toBe(false);
+      expect(result.noEntitlement).toBe(true);
       expect(result.error).toContain('No active TallyHo Pro subscription found');
     });
   });

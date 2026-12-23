@@ -281,6 +281,7 @@ export async function restoreAdFreePurchases(email?: string): Promise<PurchaseRe
       success: false,
       isPro: false,
       needsEmail: !email,
+      noEntitlement: true,
       error: email
         ? `No active TallyHo Pro subscription found for ${email}.`
         : 'No prior purchases found on this browser session.',

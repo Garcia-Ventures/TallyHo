@@ -24,6 +24,7 @@ export function RestorePurchaseModal({ isOpen, onClose, onSuccess }: RestorePurc
   const [errorMessage, setErrorMessage] = useState('');
 
   const handleDirectEmailRestore = async () => {
+    if (isProcessing) return;
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail) {
       setErrorMessage('Please enter your billing email address.');
@@ -36,13 +37,12 @@ export function RestorePurchaseModal({ isOpen, onClose, onSuccess }: RestorePurc
 
     try {
       const result = await restoreAdFreePurchases(cleanEmail);
-      setIsProcessing(false);
 
       if (result.success && result.isPro) {
         purchaseRemoveAds();
         nativeSound.playVictoryFanfare();
         trackEvent('purchases_restored', { success: true, method: 'email' });
-        showToast('Purchases Restored! 🎉', 'TallyHo Pro is now active on this browser.');
+        showToast('Purchases Restored! 🎉', 'TallyHo Pro is now active on this device.');
         setEmail('');
         onClose();
         if (onSuccess) {
@@ -50,11 +50,16 @@ export function RestorePurchaseModal({ isOpen, onClose, onSuccess }: RestorePurc
         }
       } else {
         trackEvent('purchases_restored', { success: false, method: 'email' });
-        setErrorMessage(`No active TallyHo Pro subscription found for "${cleanEmail}".`);
+        setErrorMessage(
+          result.noEntitlement
+            ? 'No active TallyHo Pro purchase found for this email.'
+            : 'Unable to verify your purchase. Please try again.',
+        );
       }
     } catch {
+      setErrorMessage('Unable to verify your purchase. Please try again.');
+    } finally {
       setIsProcessing(false);
-      setErrorMessage('Unable to verify subscription at this time. Please check your connection.');
     }
   };
 
@@ -135,7 +140,7 @@ export function RestorePurchaseModal({ isOpen, onClose, onSuccess }: RestorePurc
               {isProcessing ? (
                 <View className="flex-row items-center gap-2">
                   <ActivityIndicator size="small" color="#000" />
-                  <Text className="text-xs font-black text-black">Verifying Subscription...</Text>
+                  <Text className="text-xs font-black text-black">Verifying Purchase...</Text>
                 </View>
               ) : (
                 <View className="flex-row items-center gap-1.5">

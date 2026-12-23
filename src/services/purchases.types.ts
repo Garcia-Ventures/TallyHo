@@ -5,6 +5,8 @@ export interface PurchaseResult {
   error?: string;
   redirected?: boolean;
   needsEmail?: boolean;
+  /** The store completed a lookup and found no active Pro purchase. */
+  noEntitlement?: boolean;
   /** Store reports the product as already owned — caller should recover via restore. */
   alreadyOwned?: boolean;
 }

@@ -316,7 +316,7 @@ export async function restoreAdFreePurchases(email?: string): Promise<PurchaseRe
       const { customerInfo } = await Purchases.logIn(cleanEmail);
       const isPro = checkProEntitlement(customerInfo);
       trackEvent('purchases_restored', { isPro, method: 'email' });
-      return { success: true, isPro };
+      return isPro ? { success: true, isPro } : { success: false, isPro, noEntitlement: true };
     }
 
     const customerInfo = await Purchases.restorePurchases();
@@ -328,6 +328,7 @@ export async function restoreAdFreePurchases(email?: string): Promise<PurchaseRe
         success: false,
         isPro: false,
         needsEmail: true,
+        noEntitlement: true,
         error: 'No Google Play purchase found. If you purchased on Web/Stripe, please verify your billing email.',
       };
     }

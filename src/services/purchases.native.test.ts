@@ -273,6 +273,21 @@ describe('purchases.native service', () => {
       expect(result.needsEmail).toBe(true);
     });
 
+    it('distinguishes an interrupted restore from a confirmed missing purchase', async () => {
+      mockNativePurchases.restorePurchases.mockRejectedValueOnce(new Error('offline'));
+      const failed = await restoreAdFreePurchases();
+      expect(failed.success).toBe(false);
+      expect(failed.noEntitlement).toBeUndefined();
+      expect(failed.needsEmail).toBeUndefined();
+
+      mockNativePurchases.logIn.mockResolvedValueOnce({ customerInfo: { entitlements: { active: {} } } });
+      expect(await restoreAdFreePurchases('buyer@example.com')).toMatchObject({
+        success: false,
+        isPro: false,
+        noEntitlement: true,
+      });
+    });
+
     it('restores cross-platform Stripe/Web purchase by logging in with billing email', async () => {
       mockNativePurchases.logIn.mockResolvedValueOnce({
         customerInfo: { entitlements: { active: { 'TallyHo Pro': {} } } },

@@ -58,6 +58,8 @@ export function SettingsPurchasesSection({ onUpgrade, onNeedsEmail }: SettingsPu
                     showToast('Purchases Restored! 🎉', 'Your TallyHo Pro entitlement is active.');
                   } else if (result.needsEmail) {
                     onNeedsEmail();
+                  } else if (!result.noEntitlement) {
+                    showToast('Restore Failed', 'Unable to verify purchases. Please try again.', 'destructive');
                   } else {
                     showToast(
                       'No Prior Purchase Found',
