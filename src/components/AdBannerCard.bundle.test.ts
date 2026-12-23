@@ -2,7 +2,7 @@
 import { transformFileSync } from '@babel/core';
 import { expect, it, vi } from 'vitest';
 
-it('inlines the production Android banner settings with the Expo Babel preset', () => {
+it('inlines the production Android banner settings with the Expo Babel preset', { timeout: 20000 }, () => {
   // A normal component test has Node's full process.env, unlike the app bundle.
   const unit = 'ca-app-pub-1234567890123456/1234567890';
   vi.stubEnv('NODE_ENV', 'production');

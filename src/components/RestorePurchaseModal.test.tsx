@@ -55,6 +55,10 @@ import { restoreAdFreePurchases } from '../services/purchases';
 import { useSettingsStore } from '../stores/useSettingsStore';
 import { RestorePurchaseModal } from './RestorePurchaseModal';
 
+function submitRestore() {
+  fireEvent.click(screen.getByText('Restore TallyHo Pro'));
+}
+
 describe('RestorePurchaseModal Component', () => {
   it('keeps the form open after a failed lookup and grants Pro only on a verified retry', async () => {
     const close = vi.fn();
@@ -65,15 +69,14 @@ describe('RestorePurchaseModal Component', () => {
       .mockResolvedValueOnce({ success: true, isPro: true });
     render(<RestorePurchaseModal isOpen onClose={close} />);
     fireEvent.change(screen.getByPlaceholderText('your.email@example.com'), { target: { value: ' Ada@Example.com ' } });
-    const submit = () => fireEvent.click(screen.getByText('Restore TallyHo Pro'));
-    submit();
+    submitRestore();
     expect(await screen.findByText(/Unable to verify/)).toBeDefined();
     expect(restore).toHaveBeenCalledWith('ada@example.com');
-    submit();
+    submitRestore();
     expect(await screen.findByText(/No active TallyHo Pro purchase/)).toBeDefined();
     expect(close).not.toHaveBeenCalled();
     expect(useSettingsStore.getState().settings.isAdFree).toBe(false);
-    submit();
+    submitRestore();
     await waitFor(() => expect(close).toHaveBeenCalledOnce());
     expect(useSettingsStore.getState().settings.isAdFree).toBe(true);
     useSettingsStore.getState().resetAdFreeStatus();

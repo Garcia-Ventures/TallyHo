@@ -2,6 +2,8 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
+    // Limit concurrent jsdom environments on development machines.
+    maxWorkers: process.env.CI ? undefined : 2,
     globals: true,
     environment: 'jsdom',
     coverage: {
