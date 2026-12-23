@@ -4,6 +4,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { PALETTE } from '../constants/colors';
 import { nativeSound } from '../services/audio';
+import { usePlayerLibraryStore } from '../stores/usePlayerLibraryStore';
 import type { GamePreset, Player, RoundScoringType, ScoringMode } from '../types/game';
 import { GAME_PRESETS, PLAYER_COLORS } from '../types/game';
 import { generateId } from '../utils/uuid';
@@ -37,16 +38,33 @@ export const GameSetupModal: React.FC<GameSetupModalProps> = ({ preset, onStartG
   ]);
   const [newPlayerName, setNewPlayerName] = useState('');
 
-  const handleAddPlayer = () => {
-    if (!newPlayerName.trim()) {
-      return;
-    }
-    nativeSound.playKeypadTap();
-    const name = newPlayerName.trim();
-    const initials = name.slice(0, 2).toUpperCase();
+  const library = usePlayerLibraryStore((state) => state.players);
+  const rememberRoster = usePlayerLibraryStore((state) => state.rememberRoster);
+  const rosterNames = new Set(players.map((player) => player.name.toLowerCase()));
+  const available = library.filter((player) => !rosterNames.has(player.name.toLowerCase()));
+  const name = newPlayerName.trim();
+  const duplicate = rosterNames.has(name.toLowerCase());
+  const target = targetScoreStr.trim();
+  const targetScore = target ? Number(target) : undefined;
+  const invalidTarget =
+    targetScore !== undefined && (!/^\d+$/.test(target) || !Number.isSafeInteger(targetScore) || targetScore < 1);
+  const canStart = !invalidTarget && !duplicate && (players.length > 0 || Boolean(name));
+
+  const pendingPlayer = (): Player => {
+    const saved = available.find((player) => player.name.toLowerCase() === name.toLowerCase());
+    if (saved) return saved;
     const color = PLAYER_COLORS[players.length % PLAYER_COLORS.length].hex;
-    setPlayers((prev) => [...prev, { id: generateId('p'), name, initials, color }]);
-    setNewPlayerName('');
+    return { id: generateId('p'), name, initials: name.slice(0, 2).toUpperCase(), color };
+  };
+
+  const addPlayer = (player: Player) => {
+    nativeSound.playKeypadTap();
+    setPlayers((prev) => (prev.some((entry) => entry.id === player.id) ? prev : [...prev, player]));
+    if (player.name.toLowerCase() === name.toLowerCase()) setNewPlayerName('');
+  };
+
+  const handleAddPlayer = () => {
+    if (name && !duplicate) addPlayer(pendingPlayer());
   };
 
   const handleRemovePlayer = (id: string) => {
@@ -66,17 +84,16 @@ export const GameSetupModal: React.FC<GameSetupModalProps> = ({ preset, onStartG
   };
 
   const handleStart = () => {
-    if (players.length < 1) {
-      return;
-    }
-    const targetScore = parseInt(targetScoreStr, 10);
+    if (!canStart) return;
+    const roster = name ? [...players, pendingPlayer()] : players;
+    rememberRoster(roster);
     onStartGame({
-      name: matchName || 'Game Night',
+      name: matchName.trim() || 'Game Night',
       presetId: selectedPresetId,
       scoringMode,
       roundScoringType,
-      targetScore: isNaN(targetScore) ? undefined : targetScore,
-      players,
+      targetScore,
+      players: roster,
     });
   };
 
@@ -84,6 +101,7 @@ export const GameSetupModal: React.FC<GameSetupModalProps> = ({ preset, onStartG
     <ScreenContainer scrollable={false} className="w-full flex-1">
       <ScrollView
         className="flex-1"
+        keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 24, gap: 18 }}
       >
@@ -142,9 +160,17 @@ export const GameSetupModal: React.FC<GameSetupModalProps> = ({ preset, onStartG
             onChangeText={setTargetScoreStr}
             keyboardType="numeric"
             className="border-border bg-popover text-foreground h-12 rounded-xl border px-3.5 text-sm font-bold"
-            placeholder="100"
+            placeholder="No target"
             placeholderTextColor={PALETTE.ink.light}
           />
+          <Text
+            accessibilityLiveRegion="polite"
+            className={invalidTarget ? 'text-xs text-red-500' : 'text-muted-foreground text-xs'}
+          >
+            {invalidTarget
+              ? 'Enter a positive whole number or leave the target blank.'
+              : 'Leave blank to end the match manually.'}
+          </Text>
         </View>
 
         {/* Player Roster */}
@@ -182,26 +208,52 @@ export const GameSetupModal: React.FC<GameSetupModalProps> = ({ preset, onStartG
             ))}
           </View>
 
+          {available.length > 0 && (
+            <ScrollView
+              horizontal
+              keyboardShouldPersistTaps="handled"
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 8 }}
+            >
+              {available.map((player) => (
+                <Button key={player.id} variant="outline" size="sm" onPress={() => addPlayer(player)}>
+                  <Text>+ {player.name}</Text>
+                </Button>
+              ))}
+            </ScrollView>
+          )}
+
           <View className="mt-1 flex-row items-center gap-2">
             <Input
               value={newPlayerName}
               onChangeText={setNewPlayerName}
+              onSubmitEditing={handleAddPlayer}
+              returnKeyType="done"
               placeholder="Add player name..."
               placeholderTextColor={PALETTE.ink.light}
               className="border-border bg-popover text-foreground h-12 min-h-[48px] flex-1 rounded-xl border px-3 text-xs font-bold"
             />
             <Button
               onPress={handleAddPlayer}
+              disabled={!name || duplicate}
               className="bg-primary h-12 min-h-[48px] shrink-0 items-center justify-center rounded-xl px-4 py-0"
             >
               <Text className="text-primary-foreground text-xs leading-none font-bold">+ Add</Text>
             </Button>
           </View>
+          <Text accessibilityLiveRegion="polite" className="text-muted-foreground text-xs">
+            {duplicate
+              ? 'That name is already playing. Use a different name.'
+              : !players.length && !name
+                ? 'Add at least one player to start.'
+                : 'New players are saved on this device when the match starts.'}
+          </Text>
         </View>
 
         {/* Start Game Action */}
         <Button
           onPress={handleStart}
+          disabled={!canStart}
           className="bg-ink-stamp mt-2 h-14 items-center justify-center rounded-2xl py-0 shadow"
         >
           <Text className="text-base leading-none font-black text-white">🚀 Start Match</Text>

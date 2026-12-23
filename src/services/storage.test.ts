@@ -127,13 +127,13 @@ describe('storage service', () => {
     });
 
     it('saves and retrieves custom players from library', () => {
-      storage.savePlayerToLibrary(newPlayer);
+      storage.savePlayersToLibrary([newPlayer]);
       const retrieved = storage.getPlayerLibrary();
       expect(retrieved.some((p) => p.name === 'Custom Hero')).toBe(true);
     });
 
     it('deletes player from library', () => {
-      storage.savePlayerToLibrary(newPlayer);
+      storage.savePlayersToLibrary([newPlayer]);
       storage.deletePlayerFromLibrary('p_custom');
       const retrieved = storage.getPlayerLibrary();
       expect(retrieved.some((p) => p.id === 'p_custom')).toBe(false);

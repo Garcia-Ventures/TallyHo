@@ -62,7 +62,7 @@ export interface AppStorage {
   deleteMatch: (gameId: string) => void;
   clearMatchHistory: () => void;
   getPlayerLibrary: () => Player[];
-  savePlayerToLibrary: (player: Player) => void;
+  savePlayersToLibrary: (players: Player[]) => void;
   deletePlayerFromLibrary: (playerId: string) => void;
   getSettings: () => UserSettings;
   saveSettings: (settings: UserSettings) => void;
@@ -198,14 +198,17 @@ export function createStorage(driver: StorageDriver, isReady: () => boolean = ()
 
     getPlayerLibrary,
 
-    savePlayerToLibrary: (player) => {
+    savePlayersToLibrary: (players) => {
       try {
         const library = getPlayerLibrary();
-        const existingIdx = library.findIndex((entry) => entry.name.toLowerCase() === player.name.toLowerCase());
-        const updated =
-          existingIdx >= 0
-            ? library.map((entry, index) => (index === existingIdx ? player : entry))
-            : [player, ...library];
+        const byName = new Map(players.map((player) => [player.name.toLowerCase(), player]));
+        const existing = library.map((entry) => {
+          const key = entry.name.toLowerCase();
+          const replacement = byName.get(key);
+          byName.delete(key);
+          return replacement ?? entry;
+        });
+        const updated = [...byName.values(), ...existing];
         driver.setItem(STORAGE_KEYS.playerLibrary, JSON.stringify(updated));
       } catch (error) {
         logError('Failed to save player to library', error);

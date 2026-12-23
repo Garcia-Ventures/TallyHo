@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@gv-tech/ui-native', () => ({
   Button: ({ children, onPress, ...props }: React.ComponentProps<'button'> & { onPress?: () => void }) => (
@@ -41,6 +41,7 @@ vi.mock('react-native', () => ({
 
 vi.mock('../services/audio', () => ({
   nativeSound: {
+    playUndo: vi.fn(),
     playKeypadTap: vi.fn(),
     playPresetSelect: vi.fn(),
     playGameStart: vi.fn(),
@@ -51,10 +52,70 @@ vi.mock('./ScreenContainer', () => ({
   ScreenContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
+import { storage } from '../services/storage';
+import { usePlayerLibraryStore } from '../stores/usePlayerLibraryStore';
 import { GAME_PRESETS } from '../types/game';
 import { GameSetupModal } from './GameSetupModal';
 
 describe('GameSetupModal Component', () => {
+  beforeEach(() => {
+    storage.clearAll();
+    usePlayerLibraryStore.getState().loadPlayers();
+  });
+
+  it('includes a pending name and offers the saved profile in the next match', () => {
+    const start = vi.fn();
+    const first = render(<GameSetupModal preset={null} onStartGame={start} />);
+    fireEvent.change(screen.getByPlaceholderText('Add player name...'), { target: { value: '  Maya  ' } });
+    expect(usePlayerLibraryStore.getState().players).toHaveLength(4);
+    fireEvent.click(screen.getByText('🚀 Start Match'));
+    const player = start.mock.calls[0][0].players[2];
+    expect(player.name).toBe('Maya');
+    first.unmount();
+    usePlayerLibraryStore.getState().loadPlayers();
+    render(<GameSetupModal preset={null} onStartGame={start} />);
+    fireEvent.click(screen.getByText('+ Maya'));
+    expect(screen.queryByText('+ Maya')).toBeNull();
+    fireEvent.click(screen.getByText('🚀 Start Match'));
+    expect(start.mock.calls[1][0].players[2]).toEqual(player);
+  });
+
+  it('prevents duplicate names and explains an empty roster', () => {
+    const start = vi.fn();
+    render(<GameSetupModal preset={null} onStartGame={start} />);
+    const input = screen.getByPlaceholderText('Add player name...');
+    fireEvent.change(input, { target: { value: ' player 1 ' } });
+    expect(screen.getByText(/already playing/)).toBeDefined();
+    fireEvent.click(screen.getByText('🚀 Start Match'));
+    fireEvent.change(input, { target: { value: '' } });
+    fireEvent.click(screen.getAllByText('Remove')[0]);
+    fireEvent.click(screen.getByText('Remove'));
+    expect(screen.getByText(/Add at least one/)).toBeDefined();
+    fireEvent.click(screen.getByText('🚀 Start Match'));
+    expect(start).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('+ Player 2'));
+    fireEvent.click(screen.getByText('🚀 Start Match'));
+    expect(start.mock.calls[0][0].players).toHaveLength(1);
+  });
+
+  it('requires a positive integer target or a blank for manual scoring', () => {
+    const start = vi.fn();
+    render(<GameSetupModal preset={null} onStartGame={start} />);
+    const input = screen.getByPlaceholderText('No target');
+    for (const value of ['-1', '0', '23abc', '1.5', '9007199254740992']) {
+      fireEvent.change(input, { target: { value } });
+      expect(screen.getByText(/positive whole number/)).toBeDefined();
+      fireEvent.click(screen.getByText('🚀 Start Match'));
+    }
+    expect(start).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: '' } });
+    fireEvent.click(screen.getByText('🚀 Start Match'));
+    expect(start.mock.calls[0][0].targetScore).toBeUndefined();
+    fireEvent.change(input, { target: { value: '125' } });
+    fireEvent.click(screen.getByText('🚀 Start Match'));
+    expect(start.mock.calls[1][0].targetScore).toBe(125);
+  });
+
   it('renders presets, player roster, and start button', () => {
     const html = renderToString(<GameSetupModal preset={GAME_PRESETS[0]} onStartGame={vi.fn()} />);
 

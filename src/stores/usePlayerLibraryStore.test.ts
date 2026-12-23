@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { storage } from '../services/storage';
 import { usePlayerLibraryStore } from './usePlayerLibraryStore';
@@ -48,6 +48,21 @@ describe('usePlayerLibraryStore', () => {
     const p1 = updated.find((p) => p.name.toLowerCase() === 'player 1');
     expect(p1?.initials).toBe('P1-Updated');
     expect(p1?.color).toBe('#FF0000');
+  });
+
+  it('saves new players together and skips writes for a familiar roster', () => {
+    const store = usePlayerLibraryStore.getState();
+    store.loadPlayers();
+    const save = vi.spyOn(storage, 'savePlayersToLibrary');
+    const roster = [
+      { id: 'a', name: 'Ari', initials: 'AR', color: '#111111' },
+      { id: 'b', name: 'Bo', initials: 'BO', color: '#222222' },
+    ];
+    store.rememberRoster(roster);
+    store.rememberRoster(roster);
+    expect(save).toHaveBeenCalledOnce();
+    expect(storage.getPlayerLibrary().slice(0, 2)).toEqual(roster);
+    save.mockRestore();
   });
 
   it('deletes a player from the library by ID', () => {
