@@ -1,12 +1,17 @@
-import { Badge, Button, Card, CardContent, Text } from '@gv-tech/ui-native';
+import { Button, Text } from '@gv-tech/ui-native';
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
+import { useTallyHoTheme } from '../hooks/useTallyHoTheme';
 import { nativeSound } from '../services/audio';
 import type { GameSession } from '../types/game';
 import { calculateGameHighlights, calculatePlayerTotals, getSortedPlayers } from '../utils/scoring';
 import { AdBannerCard } from './AdBannerCard';
 import { ScreenContainer } from './ScreenContainer';
+import { MarkerButton } from './stationery/MarkerButton';
+import { MarkerLabel } from './stationery/MarkerLabel';
+import { PaperCard } from './stationery/PaperCard';
 
 interface GameOverModalProps {
   onClose: () => void;
@@ -19,6 +24,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({ onClose, game, onR
     nativeSound.playVictoryFanfare();
   }, []);
 
+  const { card, ink, marginInk, marker, markerInk, rule } = useTallyHoTheme();
   const totals = game?.players ? calculatePlayerTotals(game) : {};
   const sortedPlayers = game?.players ? getSortedPlayers(game, totals) : [];
   const winner = sortedPlayers[0];
@@ -27,134 +33,130 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({ onClose, game, onR
   const remainingPlayers = sortedPlayers.slice(3);
   const { highlights } = game?.rounds ? calculateGameHighlights(game) : { highlights: [] };
 
-  const content = (
+  return (
     <ScreenContainer scrollable={true} className="w-full flex-1" padding="normal">
       <View className="w-full gap-5">
-        {/* Banner Card */}
-        <View className="border-border bg-card items-center gap-1 rounded-2xl border p-5 shadow-sm">
-          <Text className="text-4xl">👑</Text>
-          <Text className="text-chip-mustard text-xs font-black tracking-widest uppercase">Game Night Champion</Text>
-          <Text className="text-foreground text-2xl font-black">
-            {winner ? `${winner.name} Wins!` : 'Match Completed'}
-          </Text>
-          <Text className="text-muted-foreground text-xs font-semibold">
-            {game.name || 'Match'} • {(game.rounds || []).length}{' '}
-            {(game.rounds || []).length === 1 ? 'Round' : 'Rounds'} Logged
-          </Text>
-        </View>
-
-        {/* Podium Standings */}
-        <View className="flex-row items-end justify-center gap-2 pt-1">
-          {/* 2nd Place */}
-          {secondPlace && (
-            <Card className="border-border bg-card min-w-0 flex-1 items-center p-3.5">
-              <CardContent className="w-full min-w-0 items-center gap-1 p-0">
-                <View className="bg-chip-navy h-7 w-7 shrink-0 items-center justify-center rounded-full">
-                  <Text className="text-xs font-black text-white">2</Text>
-                </View>
-                <Text className="text-foreground w-full text-center text-xs font-bold" numberOfLines={1}>
-                  {secondPlace.name}
-                </Text>
-                <Text className="text-foreground text-base font-black">{totals[secondPlace.id] ?? 0}</Text>
-                <Text className="text-muted-foreground text-[9px] font-semibold">2nd Place</Text>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* 1st Place */}
-          {winner && (
-            <Card className="border-chip-mustard bg-chip-mustard/15 min-w-0 flex-[1.2] items-center border-2 p-4 shadow-sm">
-              <CardContent className="w-full min-w-0 items-center gap-1 p-0">
-                <View className="bg-chip-mustard h-9 w-9 shrink-0 items-center justify-center rounded-full">
-                  <Text className="text-sm font-black text-black">1</Text>
-                </View>
-                <Text className="text-foreground w-full text-center text-sm font-black" numberOfLines={1}>
-                  {winner.name}
-                </Text>
-                <Text className="text-foreground text-xl font-black">{totals[winner.id] ?? 0}</Text>
-                <Badge className="bg-chip-mustard mt-0.5 px-2 py-0.5">
-                  <Text className="text-[10px] font-black text-black uppercase">🏆 Winner</Text>
-                </Badge>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* 3rd Place */}
-          {thirdPlace && (
-            <Card className="border-border bg-card min-w-0 flex-1 items-center p-3.5">
-              <CardContent className="w-full min-w-0 items-center gap-1 p-0">
-                <View className="bg-chip-terracotta h-7 w-7 shrink-0 items-center justify-center rounded-full">
-                  <Text className="text-xs font-black text-white">3</Text>
-                </View>
-                <Text className="text-foreground w-full text-center text-xs font-bold" numberOfLines={1}>
-                  {thirdPlace.name}
-                </Text>
-                <Text className="text-foreground text-base font-black">{totals[thirdPlace.id] ?? 0}</Text>
-                <Text className="text-muted-foreground text-[9px] font-semibold">3rd Place</Text>
-              </CardContent>
-            </Card>
-          )}
-        </View>
-
-        {/* Remaining Players Standings (if 4+ players) */}
-        {remainingPlayers.length > 0 && (
-          <View className="gap-2">
-            <Text className="text-muted-foreground text-xs font-black uppercase">📊 Final Standings:</Text>
-            <Card className="border-border bg-card p-3.5">
-              <CardContent className="gap-2 p-0">
-                {remainingPlayers.map((player, idx) => (
-                  <View
-                    key={player.id}
-                    className="border-border/40 flex-row items-center justify-between border-b py-1.5 last:border-b-0"
-                  >
-                    <View className="min-w-0 flex-1 flex-row items-center gap-2 pr-2">
-                      <View className="bg-muted h-5 w-5 shrink-0 items-center justify-center rounded-full">
-                        <Text className="text-muted-foreground text-[10px] font-black">{idx + 4}</Text>
-                      </View>
-                      <Text className="text-foreground flex-1 text-xs font-bold" numberOfLines={1}>
-                        {player.name}
-                      </Text>
-                    </View>
-                    <Text className="text-foreground shrink-0 text-xs font-black">{totals[player.id] ?? 0}</Text>
-                  </View>
-                ))}
-              </CardContent>
-            </Card>
+        <PaperCard>
+          <View className="items-center gap-2">
+            <View aria-hidden pointerEvents="none">
+              <Svg width={100} height={44} viewBox="0 0 100 44">
+                <Path
+                  fill={marker}
+                  stroke={marginInk}
+                  strokeWidth={2.5}
+                  strokeLinejoin="round"
+                  d="M49 3L56 17L74 15L61 26L66 41L50 32L35 40L40 25L27 16L44 17Z"
+                />
+                <Path
+                  fill="none"
+                  stroke={marginInk}
+                  strokeLinecap="round"
+                  strokeWidth={3}
+                  d="M9 9L19 16M3 25L16 24M12 37L22 32M81 14L90 6M84 23L97 21M80 31L91 36"
+                />
+              </Svg>
+            </View>
+            <View className="max-w-full">
+              <MarkerLabel>Game Night Champion</MarkerLabel>
+            </View>
+            <Text className="text-center text-2xl font-black" style={{ color: ink }}>
+              {winner ? `${winner.name} Wins!` : 'Match Completed'}
+            </Text>
+            <Text className="text-center text-xs font-semibold" style={{ color: marginInk }}>
+              {game.name || 'Match'} • {game.rounds.length} {game.rounds.length === 1 ? 'Round' : 'Rounds'} Logged
+            </Text>
           </View>
+        </PaperCard>
+
+        <View className="flex-row items-end justify-center gap-2">
+          {[
+            { player: secondPlace, label: '2nd Place', height: 112 },
+            { player: winner, label: 'Winner', height: 136 },
+            { player: thirdPlace, label: '3rd Place', height: 100 },
+          ].map(
+            ({ player, label, height }) =>
+              player && (
+                <View
+                  key={player.id}
+                  className="min-w-0 flex-1 items-center gap-2 rounded-xl border px-1 py-3"
+                  style={{
+                    minHeight: height,
+                    backgroundColor: card,
+                    borderColor: player === winner ? marginInk : rule,
+                  }}
+                >
+                  <Text
+                    className="rounded px-1 py-0.5 text-center text-xs font-bold"
+                    style={player === winner ? { backgroundColor: marker, color: markerInk } : { color: marginInk }}
+                  >
+                    {label}
+                  </Text>
+                  <Text className="w-full text-center text-sm font-bold" style={{ color: ink }} numberOfLines={2}>
+                    {player.name}
+                  </Text>
+                  <Text
+                    className="w-full text-center text-xl font-black"
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    style={{ color: ink, fontVariant: ['tabular-nums'] }}
+                  >
+                    {totals[player.id] ?? 0}
+                  </Text>
+                </View>
+              ),
+          )}
+        </View>
+
+        {remainingPlayers.length > 0 && (
+          <PaperCard>
+            <Text className="text-lg font-bold italic" style={{ color: marginInk }}>
+              Final Standings
+            </Text>
+            {remainingPlayers.map((player, idx) => (
+              <View key={player.id} className="flex-row items-center gap-2 border-t pt-2" style={{ borderColor: rule }}>
+                <Text style={{ color: marginInk }}>{idx + 4}.</Text>
+                <Text className="min-w-0 flex-1 font-bold" style={{ color: ink }}>
+                  {player.name}
+                </Text>
+                <Text className="font-black" style={{ color: ink, fontVariant: ['tabular-nums'] }}>
+                  {totals[player.id] ?? 0}
+                </Text>
+              </View>
+            ))}
+          </PaperCard>
         )}
 
-        {/* Match Highlights */}
-        {highlights && highlights.length > 0 && (
-          <View className="gap-2">
-            <Text className="text-muted-foreground text-xs font-black uppercase">⚡ Match Highlights:</Text>
+        {highlights.length > 0 && (
+          <PaperCard>
+            <Text className="text-lg font-bold italic" style={{ color: marginInk }}>
+              Match Highlights
+            </Text>
             {highlights.map((h, idx) => (
-              <Card key={idx} className="border-border bg-card p-3.5">
-                <CardContent className="flex-row items-center justify-between p-0">
-                  <View className="flex-1 pr-2">
-                    <Text className="text-foreground text-xs font-bold">{h.title}</Text>
-                    <Text className="text-muted-foreground text-[10px]">{h.description}</Text>
-                  </View>
-                  <Badge variant="secondary" className="bg-chip-mustard/20 px-2 py-1">
-                    <Text className="text-foreground text-[10px] font-bold">{h.badge}</Text>
-                  </Badge>
-                </CardContent>
-              </Card>
+              <View key={idx} className="gap-1 border-t pt-2" style={{ borderColor: rule }}>
+                <View className="flex-row flex-wrap justify-between gap-1">
+                  <Text className="font-bold" style={{ color: ink }}>
+                    {h.title}
+                  </Text>
+                  <Text className="text-xs font-bold" style={{ color: marginInk }}>
+                    {h.badge}
+                  </Text>
+                </View>
+                <Text className="text-sm" style={{ color: ink }}>
+                  {h.description}
+                </Text>
+              </View>
             ))}
-          </View>
+          </PaperCard>
         )}
 
         {/* Post-Game Ad Surface */}
         <AdBannerCard placement="game-over" />
 
         {/* Action Buttons */}
-        <View className="flex-row items-center gap-3 pt-2 pb-10">
-          <Button
-            onPress={onRematch}
-            className="bg-primary h-13 min-h-[52px] flex-1 flex-row items-center justify-center rounded-2xl px-4 py-0 shadow"
-          >
-            <Text className="text-primary-foreground text-sm leading-none font-black">🔄 Rematch</Text>
-          </Button>
-
+        <View className="flex-row flex-wrap items-center gap-3 pt-2 pb-10">
+          <MarkerButton compact onPress={onRematch}>
+            🔄 Rematch
+          </MarkerButton>
           <Button
             onPress={onClose}
             variant="outline"
@@ -166,6 +168,4 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({ onClose, game, onR
       </View>
     </ScreenContainer>
   );
-
-  return content;
 };

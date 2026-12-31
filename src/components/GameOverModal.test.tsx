@@ -1,7 +1,10 @@
+import { fireEvent, render } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+vi.mock('react-native-svg', () => ({ default: 'svg', Path: 'path' }));
 vi.mock('@gv-tech/ui-native', () => ({
+  useTheme: () => ({ resolvedTheme: 'dark' }),
   Button: ({ children, onPress, ...props }: React.ComponentProps<'button'> & { onPress?: () => void }) => (
     <button onClick={onPress} {...props}>
       {children}
@@ -14,6 +17,9 @@ vi.mock('@gv-tech/ui-native', () => ({
 }));
 
 vi.mock('react-native', () => ({
+  Pressable: ({ children, onPress }: { children: React.ReactNode; onPress: () => void }) => (
+    <button onClick={onPress}>{children}</button>
+  ),
   Modal: ({ children, visible }: { children: React.ReactNode; visible?: boolean }) =>
     visible ? <div>{children}</div> : null,
   View: ({ children, ...props }: React.ComponentProps<'div'>) => <div {...props}>{children}</div>,
@@ -67,6 +73,19 @@ describe('GameOverModal Component', () => {
       },
     ],
   };
+
+  it('shows the low-score champion and preserves both actions', () => {
+    const close = vi.fn();
+    const rematch = vi.fn();
+    const view = render(
+      <GameOverModal game={{ ...mockGame, scoringMode: 'RACE_LOW' }} onClose={close} onRematch={rematch} />,
+    );
+    expect(view.getByText('Fourth David Wins!')).toBeTruthy();
+    fireEvent.click(view.getByText(/Rematch/));
+    fireEvent.click(view.getByText('Home'));
+    expect(rematch).toHaveBeenCalledTimes(1);
+    expect(close).toHaveBeenCalledTimes(1);
+  });
 
   it('renders champion banner, podium (1st, 2nd, 3rd), and 4th place standings', () => {
     const html = renderToString(<GameOverModal onClose={vi.fn()} game={mockGame} onRematch={vi.fn()} />);
