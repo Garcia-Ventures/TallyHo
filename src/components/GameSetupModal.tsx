@@ -1,14 +1,17 @@
-import { Button, Card, CardContent, Input, Text } from '@gv-tech/ui-native';
+import { Button, Input, Text } from '@gv-tech/ui-native';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
-import { PALETTE } from '../constants/colors';
+import { useTallyHoTheme } from '../hooks/useTallyHoTheme';
 import { nativeSound } from '../services/audio';
 import { usePlayerLibraryStore } from '../stores/usePlayerLibraryStore';
 import type { GamePreset, Player, RoundScoringType, ScoringMode } from '../types/game';
 import { GAME_PRESETS, PLAYER_COLORS } from '../types/game';
 import { generateId } from '../utils/uuid';
 import { ScreenContainer } from './ScreenContainer';
+import { MarkerButton } from './stationery/MarkerButton';
+import { MarkerLabel } from './stationery/MarkerLabel';
+import { PaperCard } from './stationery/PaperCard';
 
 interface GameSetupModalProps {
   preset: GamePreset | null;
@@ -97,7 +100,10 @@ export const GameSetupModal: React.FC<GameSetupModalProps> = ({ preset, onStartG
     });
   };
 
-  const content = (
+  const { ink, card, paper, rule, marginInk, marker, markerInk } = useTallyHoTheme();
+  const fieldStyle = { backgroundColor: paper, color: ink, borderColor: rule };
+
+  return (
     <ScreenContainer scrollable={false} className="w-full flex-1">
       <ScrollView
         className="flex-1"
@@ -107,7 +113,7 @@ export const GameSetupModal: React.FC<GameSetupModalProps> = ({ preset, onStartG
       >
         {/* Preset Selector */}
         <View className="gap-1.5">
-          <Text className="text-muted-foreground text-xs font-bold">Select Preset Rulebook:</Text>
+          <MarkerLabel>Choose a rulebook</MarkerLabel>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -120,147 +126,155 @@ export const GameSetupModal: React.FC<GameSetupModalProps> = ({ preset, onStartG
                 <Pressable
                   key={p.id}
                   onPress={() => handleSelectPreset(p)}
-                  className={`will-change-variable min-w-[145px] shrink-0 rounded-2xl border p-3.5 ${
-                    isSelected ? 'border-ink-stamp bg-ink-stamp/10 border-2 shadow-sm' : 'border-border bg-card'
-                  }`}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
+                  className="min-w-[145px] shrink-0 gap-1 rounded-xl border-2 p-3 active:opacity-80"
+                  style={{ backgroundColor: isSelected ? marker : card, borderColor: isSelected ? marginInk : rule }}
                 >
-                  <View className="mb-1 flex-row items-center justify-between">
+                  <View className="flex-row items-center justify-between gap-2">
                     <Text className="text-2xl">{p.icon}</Text>
                     {isSelected && (
-                      <View className="bg-ink-stamp rounded-full px-2 py-0.5">
-                        <Text className="text-[9px] font-black text-white">SELECTED</Text>
-                      </View>
+                      <Text className="text-xs font-bold" style={{ color: markerInk }}>
+                        ✓ Selected
+                      </Text>
                     )}
                   </View>
-                  <Text className="text-foreground text-xs font-black">{p.name}</Text>
-                  <Text className="text-muted-foreground mt-0.5 text-[10px] font-medium">{p.badgeText}</Text>
+                  <Text className="text-sm font-black" style={{ color: isSelected ? markerInk : ink }}>
+                    {p.name}
+                  </Text>
+                  <Text className="text-xs font-medium" style={{ color: isSelected ? markerInk : marginInk }}>
+                    {p.badgeText}
+                  </Text>
                 </Pressable>
               );
             })}
           </ScrollView>
         </View>
 
-        {/* Match Name Input */}
-        <View className="gap-1">
-          <Text className="text-muted-foreground text-xs font-bold">Match Name</Text>
-          <Input
-            value={matchName}
-            onChangeText={setMatchName}
-            className="border-border bg-popover text-foreground h-12 rounded-xl border px-3.5 text-sm font-bold"
-            placeholder="e.g. Scrabble Finals"
-            placeholderTextColor={PALETTE.ink.light}
-          />
-        </View>
-
-        {/* Target Score */}
-        <View className="gap-1">
-          <Text className="text-muted-foreground text-xs font-bold">Target Winning Score</Text>
-          <Input
-            value={targetScoreStr}
-            onChangeText={setTargetScoreStr}
-            keyboardType="numeric"
-            className="border-border bg-popover text-foreground h-12 rounded-xl border px-3.5 text-sm font-bold"
-            placeholder="No target"
-            placeholderTextColor={PALETTE.ink.light}
-          />
-          <Text
-            accessibilityLiveRegion="polite"
-            className={invalidTarget ? 'text-xs text-red-500' : 'text-muted-foreground text-xs'}
-          >
-            {invalidTarget
-              ? 'Enter a positive whole number or leave the target blank.'
-              : 'Leave blank to end the match manually.'}
-          </Text>
-        </View>
-
-        {/* Player Roster */}
-        <View className="gap-2">
-          <Text className="text-muted-foreground text-xs font-bold">Players ({players.length}):</Text>
-
-          <View className="gap-2">
-            {players.map((p) => (
-              <Card
-                key={p.id}
-                className="border-border bg-popover flex-row items-center justify-between rounded-xl border p-3"
-              >
-                <CardContent className="w-full flex-row items-center justify-between gap-2 p-0">
-                  <View className="min-w-0 flex-1 flex-row items-center gap-2.5 pr-2">
-                    <View
-                      className="h-7 w-7 shrink-0 items-center justify-center rounded-full"
-                      style={{ backgroundColor: p.color }}
-                    >
-                      <Text className="text-xs font-black text-white">{p.initials}</Text>
-                    </View>
-                    <Text className="text-foreground flex-1 text-xs font-bold" numberOfLines={1}>
-                      {p.name}
-                    </Text>
-                  </View>
-                  <Button
-                    onPress={() => handleRemovePlayer(p.id)}
-                    variant="ghost"
-                    size="sm"
-                    className="h-8 min-h-[32px] shrink-0 p-1"
-                  >
-                    <Text className="text-xs leading-none font-bold text-red-500">Remove</Text>
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
-          </View>
-
-          {available.length > 0 && (
-            <ScrollView
-              horizontal
-              keyboardShouldPersistTaps="handled"
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 8 }}
-            >
-              {available.map((player) => (
-                <Button key={player.id} variant="outline" size="sm" onPress={() => addPlayer(player)}>
-                  <Text>+ {player.name}</Text>
-                </Button>
-              ))}
-            </ScrollView>
-          )}
-
-          <View className="mt-1 flex-row items-center gap-2">
+        <PaperCard>
+          <View className="gap-1">
+            <Text className="text-sm font-bold" style={{ color: ink }}>
+              Match Name
+            </Text>
             <Input
-              value={newPlayerName}
-              onChangeText={setNewPlayerName}
-              onSubmitEditing={handleAddPlayer}
-              returnKeyType="done"
-              placeholder="Add player name..."
-              placeholderTextColor={PALETTE.ink.light}
-              className="border-border bg-popover text-foreground h-12 min-h-[48px] flex-1 rounded-xl border px-3 text-xs font-bold"
+              accessibilityLabel="Match Name"
+              style={fieldStyle}
+              value={matchName}
+              onChangeText={setMatchName}
+              className="h-auto min-h-12 rounded-lg px-3 text-base shadow-none"
+              placeholder="e.g. Scrabble Finals"
+              placeholderTextColor={marginInk}
             />
-            <Button
-              onPress={handleAddPlayer}
-              disabled={!name || duplicate}
-              className="bg-primary h-12 min-h-[48px] shrink-0 items-center justify-center rounded-xl px-4 py-0"
-            >
-              <Text className="text-primary-foreground text-xs leading-none font-bold">+ Add</Text>
-            </Button>
           </View>
-          <Text accessibilityLiveRegion="polite" className="text-muted-foreground text-xs">
-            {duplicate
-              ? 'That name is already playing. Use a different name.'
-              : !players.length && !name
-                ? 'Add at least one player to start.'
-                : 'New players are saved on this device when the match starts.'}
-          </Text>
-        </View>
 
-        {/* Start Game Action */}
-        <Button
-          onPress={handleStart}
-          disabled={!canStart}
-          className="bg-ink-stamp mt-2 h-14 items-center justify-center rounded-2xl py-0 shadow"
-        >
-          <Text className="text-base leading-none font-black text-white">🚀 Start Match</Text>
-        </Button>
+          {/* Target Score */}
+          <View className="gap-1">
+            <Text className="text-sm font-bold" style={{ color: ink }}>
+              Target Winning Score
+            </Text>
+            <Input
+              accessibilityLabel="Target Winning Score"
+              style={fieldStyle}
+              value={targetScoreStr}
+              onChangeText={setTargetScoreStr}
+              keyboardType="numeric"
+              className="h-auto min-h-12 rounded-lg px-3 text-base shadow-none"
+              placeholder="No target"
+              placeholderTextColor={marginInk}
+            />
+            <Text
+              accessibilityLiveRegion="polite"
+              className="text-xs"
+              style={{ color: invalidTarget ? marginInk : ink }}
+            >
+              {invalidTarget
+                ? 'Enter a positive whole number or leave the target blank.'
+                : 'Leave blank to end the match manually.'}
+            </Text>
+          </View>
+        </PaperCard>
+        <PaperCard>
+          <View className="gap-2">
+            <MarkerLabel>{`Players (${players.length})`}</MarkerLabel>
+            {players.map((p) => (
+              <View key={p.id} className="flex-row items-center gap-2 border-b pb-1" style={{ borderColor: rule }}>
+                <View
+                  className="h-9 w-9 items-center justify-center rounded-full border-2"
+                  style={{ borderColor: p.color, backgroundColor: paper }}
+                >
+                  <Text className="text-xs font-bold" style={{ color: ink }}>
+                    {p.initials}
+                  </Text>
+                </View>
+                <Text className="min-w-0 flex-1 text-sm font-bold" style={{ color: ink }}>
+                  {p.name}
+                </Text>
+                <Button
+                  accessibilityLabel={`Remove ${p.name}`}
+                  onPress={() => handleRemovePlayer(p.id)}
+                  variant="ghost"
+                  className="min-h-11 px-1"
+                >
+                  <Text className="text-sm font-bold" style={{ color: marginInk }}>
+                    Remove
+                  </Text>
+                </Button>
+              </View>
+            ))}
+
+            {available.length > 0 && (
+              <ScrollView
+                horizontal
+                keyboardShouldPersistTaps="handled"
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 8 }}
+              >
+                {available.map((player) => (
+                  <Button
+                    key={player.id}
+                    variant="outline"
+                    className="min-h-11 rounded-full shadow-none"
+                    onPress={() => addPlayer(player)}
+                  >
+                    <Text style={{ color: ink }}>+ {player.name}</Text>
+                  </Button>
+                ))}
+              </ScrollView>
+            )}
+
+            <View className="mt-1 flex-row items-center gap-2">
+              <Input
+                accessibilityLabel="Player name"
+                style={fieldStyle}
+                value={newPlayerName}
+                onChangeText={setNewPlayerName}
+                onSubmitEditing={handleAddPlayer}
+                returnKeyType="done"
+                placeholder="Add player name..."
+                placeholderTextColor={marginInk}
+                className="h-auto min-h-12 min-w-0 flex-1 rounded-lg px-3 text-base shadow-none"
+              />
+              <Button
+                onPress={handleAddPlayer}
+                disabled={!name || duplicate}
+                className="bg-primary h-12 min-h-[48px] shrink-0 items-center justify-center rounded-xl px-4 py-0"
+              >
+                <Text className="text-primary-foreground text-xs leading-none font-bold">+ Add</Text>
+              </Button>
+            </View>
+            <Text accessibilityLiveRegion="polite" className="text-xs" style={{ color: duplicate ? marginInk : ink }}>
+              {duplicate
+                ? 'That name is already playing. Use a different name.'
+                : !players.length && !name
+                  ? 'Add at least one player to start.'
+                  : 'New players are saved on this device when the match starts.'}
+            </Text>
+          </View>
+        </PaperCard>
+        <MarkerButton onPress={handleStart} disabled={!canStart}>
+          🚀 Start Match
+        </MarkerButton>
       </ScrollView>
     </ScreenContainer>
   );
-
-  return content;
 };

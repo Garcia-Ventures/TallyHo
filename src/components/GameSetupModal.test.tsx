@@ -2,7 +2,10 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const theme = vi.hoisted(() => ({ resolvedTheme: 'light' }));
+vi.mock('react-native-svg', () => ({ default: 'svg', Path: 'path' }));
 vi.mock('@gv-tech/ui-native', () => ({
+  useTheme: () => theme,
   Button: ({ children, onPress, ...props }: React.ComponentProps<'button'> & { onPress?: () => void }) => (
     <button onClick={onPress} {...props}>
       {children}
@@ -59,8 +62,28 @@ import { GameSetupModal } from './GameSetupModal';
 
 describe('GameSetupModal Component', () => {
   beforeEach(() => {
+    theme.resolvedTheme = 'light';
     storage.clearAll();
     usePlayerLibraryStore.getState().loadPlayers();
+  });
+
+  it.each(['light', 'dark'])('switches rulebooks and submits the selected scoring rules in %s mode', (mode) => {
+    theme.resolvedTheme = mode;
+    const start = vi.fn();
+    render(<GameSetupModal preset={null} onStartGame={start} />);
+    const preset = GAME_PRESETS.find((item) => item.name === 'Hearts');
+    if (!preset) throw new Error('Missing Hearts preset');
+    fireEvent.click(screen.getByText(preset.name));
+    expect(screen.getByText('✓ Selected').closest('button')?.textContent).toContain(preset.name);
+    fireEvent.click(screen.getByText('🚀 Start Match'));
+    expect(start).toHaveBeenCalledWith(
+      expect.objectContaining({
+        presetId: preset.id,
+        scoringMode: preset.scoringMode,
+        roundScoringType: preset.roundScoringType,
+        targetScore: preset.defaultTargetScore,
+      }),
+    );
   });
 
   it('includes a pending name and offers the saved profile in the next match', () => {
