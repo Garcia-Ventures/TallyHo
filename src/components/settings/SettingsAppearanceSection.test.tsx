@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@gv-tech/ui-native', () => ({
+  useTheme: () => ({ resolvedTheme: 'light' }),
   Card: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
   CardContent: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
   CardDescription: ({ children }: { children?: React.ReactNode }) => <p>{children}</p>,
@@ -59,6 +60,14 @@ describe('sensory settings toggles', () => {
     playPresetSelect.mockClear();
     storage.clearAll();
     useSettingsStore.getState().resetSettings();
+  });
+
+  it('persists each appearance choice', () => {
+    render(<SettingsAppearanceSection />);
+    for (const label of ['Dark', 'Light', 'System']) {
+      fireEvent.click(screen.getByText(label));
+      expect(storage.getSettings().themeMode).toBe(label.toLowerCase());
+    }
   });
 
   it('turns sound and haptics off and back on through the design-system switch', () => {

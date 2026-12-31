@@ -1,12 +1,14 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, Switch, Text } from '@gv-tech/ui-native';
+import { CardContent, CardDescription, CardHeader, CardTitle, Switch, Text } from '@gv-tech/ui-native';
 import { Moon, Smartphone, Sun, Vibrate, Volume2 } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
-import { PALETTE } from '../../constants/colors';
+import { useTallyHoTheme } from '../../hooks/useTallyHoTheme';
 import { nativeSound } from '../../services/audio';
 import { useSettingsStore } from '../../stores/useSettingsStore';
+import { PaperCard } from '../stationery/PaperCard';
 
 export function SettingsAppearanceSection() {
+  const { marginInk, marker, markerInk, rule, ink, paper } = useTallyHoTheme();
   const settings = useSettingsStore((state) => state.settings);
   const updateSettings = useSettingsStore((state) => state.updateSettings);
 
@@ -17,74 +19,56 @@ export function SettingsAppearanceSection() {
 
   return (
     <>
-      <Card className="border-border bg-card rounded-2xl border p-6 shadow-sm">
-        <CardHeader className="mb-4 gap-1 p-0">
+      <PaperCard>
+        <CardHeader className="gap-1 p-0">
           <View className="flex-row items-center gap-2">
             <View className="bg-chip-sage/15 h-8 w-8 items-center justify-center rounded-full">
-              <Sun size={18} color={PALETTE.chip.sage} />
+              <Sun size={18} color={marginInk} />
             </View>
-            <CardTitle className="text-foreground text-lg font-black">Appearance</CardTitle>
+            <CardTitle className="text-foreground text-lg font-bold italic">Appearance</CardTitle>
           </View>
           <CardDescription className="text-muted-foreground text-xs font-medium">
             Choose your visual presentation theme.
           </CardDescription>
         </CardHeader>
         <CardContent className="gap-3 p-0">
-          <View className="flex-row gap-2">
-            <Pressable
-              onPress={() => handleThemeChange('system')}
-              className={`border-border bg-popover flex-1 flex-row items-center justify-center gap-2 rounded-xl border py-3 ${
-                settings.themeMode === 'system' ? 'border-chip-sage bg-chip-sage/15' : ''
-              }`}
-            >
-              <Smartphone size={16} color={settings.themeMode === 'system' ? PALETTE.chip.sage : PALETTE.ink.muted} />
-              <Text
-                className={`text-xs font-bold ${
-                  settings.themeMode === 'system' ? 'text-chip-sage' : 'text-foreground'
-                }`}
-              >
-                System
-              </Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => handleThemeChange('light')}
-              className={`border-border bg-popover flex-1 flex-row items-center justify-center gap-2 rounded-xl border py-3 ${
-                settings.themeMode === 'light' ? 'border-chip-sage bg-chip-sage/15' : ''
-              }`}
-            >
-              <Sun size={16} color={settings.themeMode === 'light' ? PALETTE.chip.sage : PALETTE.ink.muted} />
-              <Text
-                className={`text-xs font-bold ${settings.themeMode === 'light' ? 'text-chip-sage' : 'text-foreground'}`}
-              >
-                Light
-              </Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => handleThemeChange('dark')}
-              className={`border-border bg-popover flex-1 flex-row items-center justify-center gap-2 rounded-xl border py-3 ${
-                settings.themeMode === 'dark' ? 'border-chip-sage bg-chip-sage/15' : ''
-              }`}
-            >
-              <Moon size={16} color={settings.themeMode === 'dark' ? PALETTE.chip.sage : PALETTE.ink.muted} />
-              <Text
-                className={`text-xs font-bold ${settings.themeMode === 'dark' ? 'text-chip-sage' : 'text-foreground'}`}
-              >
-                Dark
-              </Text>
-            </Pressable>
+          <View className="flex-row flex-wrap gap-2">
+            {(
+              [
+                ['system', 'System', Smartphone],
+                ['light', 'Light', Sun],
+                ['dark', 'Dark', Moon],
+              ] as const
+            ).map(([mode, label, Icon]) => {
+              const selected = settings.themeMode === mode;
+              const color = selected ? markerInk : ink;
+              return (
+                <Pressable
+                  key={mode}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  onPress={() => handleThemeChange(mode)}
+                  className="min-h-12 min-w-[76px] flex-1 items-center justify-center gap-1 rounded-xl border-2 py-2 active:opacity-80"
+                  style={{ backgroundColor: selected ? marker : paper, borderColor: selected ? marginInk : rule }}
+                >
+                  <Icon size={18} color={color} />
+                  <Text className="text-xs font-bold" style={{ color }}>
+                    {label}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </View>
         </CardContent>
-      </Card>
+      </PaperCard>
 
-      <Card className="border-border bg-card rounded-2xl border p-6 shadow-sm">
-        <CardHeader className="mb-4 gap-1 p-0">
+      <PaperCard>
+        <CardHeader className="gap-1 p-0">
           <View className="flex-row items-center gap-2">
             <View className="bg-chip-mustard/15 h-8 w-8 items-center justify-center rounded-full">
-              <Volume2 size={18} color={PALETTE.chip.mustard} />
+              <Volume2 size={18} color={marginInk} />
             </View>
-            <CardTitle className="text-foreground text-lg font-black">Sensory Feedback</CardTitle>
+            <CardTitle className="text-foreground text-lg font-bold italic">Sensory Feedback</CardTitle>
           </View>
           <CardDescription className="text-muted-foreground text-xs font-medium">
             Configure app sound effects and tactile vibrations.
@@ -93,7 +77,7 @@ export function SettingsAppearanceSection() {
         <CardContent className="gap-4 p-0">
           <View className="flex-row items-center justify-between gap-3">
             <View className="min-w-0 flex-1 flex-row items-center gap-2.5 pr-2">
-              <Volume2 size={16} color={PALETTE.ink.muted} className="shrink-0" />
+              <Volume2 size={16} color={marginInk} className="shrink-0" />
               <View className="min-w-0 flex-1">
                 <Text className="text-foreground text-xs font-bold">Sound Effects</Text>
                 <Text className="text-muted-foreground text-[10px] leading-tight font-medium">
@@ -115,7 +99,7 @@ export function SettingsAppearanceSection() {
 
           <View className="flex-row items-center justify-between gap-3">
             <View className="min-w-0 flex-1 flex-row items-center gap-2.5 pr-2">
-              <Vibrate size={16} color={PALETTE.ink.muted} className="shrink-0" />
+              <Vibrate size={16} color={marginInk} className="shrink-0" />
               <View className="min-w-0 flex-1">
                 <Text className="text-foreground text-xs font-bold">Haptic Feedback</Text>
                 <Text className="text-muted-foreground text-[10px] leading-tight font-medium">
@@ -130,7 +114,7 @@ export function SettingsAppearanceSection() {
             />
           </View>
         </CardContent>
-      </Card>
+      </PaperCard>
     </>
   );
 }

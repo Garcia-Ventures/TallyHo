@@ -1,16 +1,19 @@
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Text } from '@gv-tech/ui-native';
+import { Button, CardContent, CardDescription, CardHeader, CardTitle, Text } from '@gv-tech/ui-native';
 import { ExternalLink, HelpCircle, ShieldCheck, Trash2 } from 'lucide-react-native';
 import { Alert, Pressable, View } from 'react-native';
 
 import { PALETTE } from '../../constants/colors';
 import { useSafeRouter } from '../../hooks/useSafeRouter';
+import { useTallyHoTheme } from '../../hooks/useTallyHoTheme';
 import { nativeSound } from '../../services/audio';
 import { useGameStore } from '../../stores/useGameStore';
 import { usePlayerLibraryStore } from '../../stores/usePlayerLibraryStore';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { showToast } from '../../utils/toast';
+import { PaperCard } from '../stationery/PaperCard';
 
 export function SettingsDataSection() {
+  const { marginInk } = useTallyHoTheme();
   const router = useSafeRouter();
   const resetSettings = useSettingsStore((state) => state.resetSettings);
 
@@ -36,13 +39,13 @@ export function SettingsDataSection() {
   };
 
   return (
-    <Card className="border-border bg-card rounded-2xl border p-6 shadow-sm">
-      <CardHeader className="mb-4 gap-1 p-0">
+    <PaperCard>
+      <CardHeader className="gap-1 p-0">
         <View className="flex-row items-center gap-2">
           <View className="bg-chip-purple/15 h-8 w-8 items-center justify-center rounded-full">
-            <ShieldCheck size={18} color={PALETTE.chip.purple} />
+            <ShieldCheck size={18} color={marginInk} />
           </View>
-          <CardTitle className="text-foreground text-lg font-black">Privacy & Legal</CardTitle>
+          <CardTitle className="text-foreground text-lg font-bold italic">Privacy & Legal</CardTitle>
         </View>
         <CardDescription className="text-muted-foreground text-xs font-medium">
           Review store privacy statements and manage local device data.
@@ -57,10 +60,10 @@ export function SettingsDataSection() {
           className="border-border bg-popover flex-row items-center justify-between rounded-xl border p-3.5"
         >
           <View className="flex-row items-center gap-2.5">
-            <HelpCircle size={16} color={PALETTE.chip.purple} />
+            <HelpCircle size={16} color={marginInk} />
             <Text className="text-foreground text-xs font-bold">View Store Privacy Policy Page</Text>
           </View>
-          <ExternalLink size={14} color={PALETTE.ink.muted} />
+          <ExternalLink size={14} color={marginInk} />
         </Pressable>
 
         <Button
@@ -72,6 +75,6 @@ export function SettingsDataSection() {
           <Text className="text-xs font-bold text-red-600 dark:text-red-400">Reset Local Storage & Settings</Text>
         </Button>
       </CardContent>
-    </Card>
+    </PaperCard>
   );
 }

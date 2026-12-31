@@ -1,15 +1,18 @@
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Text } from '@gv-tech/ui-native';
+import { Button, CardContent, CardDescription, CardHeader, CardTitle, Input, Text } from '@gv-tech/ui-native';
 import { AlertCircle, CheckCircle2, Send } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { PALETTE } from '../../constants/colors';
 import { FEEDBACK_ENDPOINT } from '../../constants/config';
+import { useTallyHoTheme } from '../../hooks/useTallyHoTheme';
 import { nativeSound } from '../../services/audio';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { showToast } from '../../utils/toast';
+import { PaperCard } from '../stationery/PaperCard';
 
 export function SettingsFeedbackSection() {
+  const { marginInk } = useTallyHoTheme();
   const [category, setCategory] = useState<'General' | 'Bug' | 'Feature'>('General');
   const [email, setEmail] = useState('');
   const [feedback, setFeedback] = useState('');
@@ -67,13 +70,13 @@ export function SettingsFeedbackSection() {
   };
 
   return (
-    <Card className="border-border bg-card rounded-2xl border p-6 shadow-sm">
-      <CardHeader className="mb-4 gap-1 p-0">
+    <PaperCard>
+      <CardHeader className="gap-1 p-0">
         <View className="flex-row items-center gap-2">
           <View className="bg-chip-sage/15 h-8 w-8 items-center justify-center rounded-full">
-            <Send size={18} color={PALETTE.chip.sage} />
+            <Send size={18} color={marginInk} />
           </View>
-          <CardTitle className="text-foreground text-lg font-black">Submit Feedback & Support</CardTitle>
+          <CardTitle className="text-foreground text-lg font-bold italic">Submit Feedback & Support</CardTitle>
         </View>
         <CardDescription className="text-muted-foreground text-xs font-medium">
           Send suggestions or bug reports directly to the developer via Formspree.
@@ -105,7 +108,7 @@ export function SettingsFeedbackSection() {
             value={email}
             onChangeText={setEmail}
             placeholder="name@example.com"
-            placeholderTextColor={PALETTE.ink.light}
+            placeholderTextColor={marginInk}
             keyboardType="email-address"
             autoCapitalize="none"
             className="border-border bg-popover text-foreground h-11 px-3.5"
@@ -118,7 +121,7 @@ export function SettingsFeedbackSection() {
             value={feedback}
             onChangeText={setFeedback}
             placeholder="Describe your issue or suggestion..."
-            placeholderTextColor={PALETTE.ink.light}
+            placeholderTextColor={marginInk}
             multiline
             numberOfLines={4}
             className="border-border bg-popover text-foreground min-h-[100px] p-3.5"
@@ -155,6 +158,6 @@ export function SettingsFeedbackSection() {
           )}
         </Button>
       </CardContent>
-    </Card>
+    </PaperCard>
   );
 }

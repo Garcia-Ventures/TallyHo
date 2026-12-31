@@ -1,13 +1,14 @@
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Switch, Text } from '@gv-tech/ui-native';
+import { Button, CardContent, CardDescription, CardHeader, CardTitle, Switch, Text } from '@gv-tech/ui-native';
 import { RotateCcw, Sparkles } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, View } from 'react-native';
 
-import { PALETTE } from '../../constants/colors';
+import { useTallyHoTheme } from '../../hooks/useTallyHoTheme';
 import { nativeSound } from '../../services/audio';
 import { restoreAdFreePurchases } from '../../services/purchases';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { showToast } from '../../utils/toast';
+import { PaperCard } from '../stationery/PaperCard';
 
 interface SettingsPurchasesSectionProps {
   onUpgrade: () => void;
@@ -15,6 +16,7 @@ interface SettingsPurchasesSectionProps {
 }
 
 export function SettingsPurchasesSection({ onUpgrade, onNeedsEmail }: SettingsPurchasesSectionProps) {
+  const { marginInk } = useTallyHoTheme();
   const settings = useSettingsStore((state) => state.settings);
   const purchaseRemoveAds = useSettingsStore((state) => state.purchaseRemoveAds);
   const resetAdFreeStatus = useSettingsStore((state) => state.resetAdFreeStatus);
@@ -22,11 +24,11 @@ export function SettingsPurchasesSection({ onUpgrade, onNeedsEmail }: SettingsPu
   const [isRestoring, setIsRestoring] = useState(false);
 
   return (
-    <Card className="border-border bg-card rounded-2xl border p-6 shadow-sm">
-      <CardHeader className="mb-4 gap-1 p-0">
+    <PaperCard>
+      <CardHeader className="gap-1 p-0">
         <View className="flex-row items-center gap-2">
-          <Sparkles size={18} color={PALETTE.chip.mustard} />
-          <CardTitle className="text-foreground text-lg font-black">TallyHo Pro & Ad-Free</CardTitle>
+          <Sparkles size={18} color={marginInk} />
+          <CardTitle className="text-foreground text-lg font-bold italic">TallyHo Pro & Ad-Free</CardTitle>
         </View>
         <CardDescription className="text-muted-foreground text-xs font-medium">
           Enjoy zero advertisements and unlock unlimited offline scoring tools.
@@ -80,7 +82,7 @@ export function SettingsPurchasesSection({ onUpgrade, onNeedsEmail }: SettingsPu
                 {isRestoring ? 'Restoring Purchases...' : 'Restore Purchases'}
               </Text>
               {isRestoring ? (
-                <ActivityIndicator size="small" color={PALETTE.chip.mustard} />
+                <ActivityIndicator size="small" color={marginInk} />
               ) : (
                 <Text className="text-chip-mustard text-xs font-bold">→</Text>
               )}
@@ -108,7 +110,7 @@ export function SettingsPurchasesSection({ onUpgrade, onNeedsEmail }: SettingsPu
                 variant="outline"
                 className="border-border bg-popover mt-2 h-auto min-h-[44px] flex-row items-center justify-center gap-2 rounded-xl border-dashed px-3 py-2.5"
               >
-                <RotateCcw size={14} color={PALETTE.ink.muted} />
+                <RotateCcw size={14} color={marginInk} />
                 <Text className="text-foreground text-xs font-bold">[Dev Test] Reset Purchase & Web Session</Text>
               </Button>
             )}
@@ -131,6 +133,6 @@ export function SettingsPurchasesSection({ onUpgrade, onNeedsEmail }: SettingsPu
           </View>
         )}
       </CardContent>
-    </Card>
+    </PaperCard>
   );
 }
