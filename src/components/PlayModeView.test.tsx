@@ -1,27 +1,25 @@
 import { fireEvent, render } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+vi.mock('react-native-svg', () => ({ default: 'svg', Path: 'path' }));
 vi.mock('@gv-tech/ui-native', () => ({
-  Button: ({ children, onPress, ...props }: React.ComponentProps<'button'> & { onPress?: () => void }) => (
-    <button onClick={onPress} {...props}>
-      {children}
-    </button>
+  useTheme: () => ({ resolvedTheme: 'dark' }),
+  Button: ({ children, onPress }: React.ComponentProps<'button'> & { onPress?: () => void }) => (
+    <button onClick={onPress}>{children}</button>
   ),
-  Card: ({ children, ...props }: React.ComponentProps<'div'>) => <div {...props}>{children}</div>,
-  CardContent: ({ children, ...props }: React.ComponentProps<'div'>) => <div {...props}>{children}</div>,
-  Text: ({ children, ...props }: React.ComponentProps<'span'>) => <span {...props}>{children}</span>,
+  Card: ({ children, style }: React.ComponentProps<'div'>) => <div style={style}>{children}</div>,
+  CardContent: ({ children, style }: React.ComponentProps<'div'>) => <div style={style}>{children}</div>,
+  Text: ({ children, style }: React.ComponentProps<'span'>) => <span style={style}>{children}</span>,
 }));
 
 vi.mock('react-native', () => ({
-  View: ({ children, ...props }: React.ComponentProps<'div'>) => <div {...props}>{children}</div>,
-  Text: ({ children, ...props }: React.ComponentProps<'span'>) => <span {...props}>{children}</span>,
-  Pressable: ({ children, onPress, ...props }: React.ComponentProps<'button'> & { onPress?: () => void }) => (
-    <button onClick={onPress} {...props}>
-      {children}
-    </button>
+  View: ({ children, style }: React.ComponentProps<'div'>) => <div style={style}>{children}</div>,
+  Text: ({ children, style }: React.ComponentProps<'span'>) => <span style={style}>{children}</span>,
+  Pressable: ({ children, onPress }: React.ComponentProps<'button'> & { onPress?: () => void }) => (
+    <button onClick={onPress}>{children}</button>
   ),
-  ScrollView: ({ children, ...props }: React.ComponentProps<'div'>) => <div {...props}>{children}</div>,
+  ScrollView: ({ children, style }: React.ComponentProps<'div'>) => <div style={style}>{children}</div>,
 }));
 
 vi.mock('./ScreenContainer', () => ({
@@ -64,6 +62,7 @@ describe('PlayModeView Component', () => {
       />,
     );
     fireEvent.click(view.getByText('Bob'));
+    expect(view.getByText('✓ Bob')).toBeTruthy();
     for (const digit of ['7', '5']) {
       fireEvent.click(view.getByText(digit));
       fireEvent.click(view.getByText(/Submit Round Score/));
@@ -76,7 +75,7 @@ describe('PlayModeView Component', () => {
     const onFlipToDashboard = vi.fn();
     const onEndMatch = vi.fn();
 
-    const html = renderToString(
+    const html = renderToStaticMarkup(
       <PlayModeView
         game={mockGame}
         onScoreSubmitted={onScoreSubmitted}
@@ -85,7 +84,8 @@ describe('PlayModeView Component', () => {
       />,
     );
 
-    expect(html).toContain('Alice');
+    expect(html).toContain('✓ Alice');
+    expect(html).toContain('tabular-nums');
     expect(html).toContain('Bob');
     expect(html).toContain('Submit Round Score');
     expect(html).toContain('📋 Dashboard');

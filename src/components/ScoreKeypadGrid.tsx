@@ -20,9 +20,9 @@ export function ScoreKeypadGrid({ onKey }: { onKey: (key: string) => void }) {
               key={btn}
               onPress={() => onKey(btn)}
               variant={btn === 'CLR' ? 'destructive' : btn === 'DEL' ? 'secondary' : 'outline'}
-              className="h-14 flex-1 items-center justify-center rounded-2xl py-0"
+              className="h-14 flex-1 items-center justify-center rounded-xl py-0 shadow-none"
             >
-              <Text className={`text-xl leading-none font-black ${btn === 'CLR' ? 'text-white' : 'text-foreground'}`}>
+              <Text className={`text-xl font-bold tabular-nums ${btn === 'CLR' ? 'text-white' : 'text-foreground'}`}>
                 {btn === 'DEL' ? '⌫' : btn}
               </Text>
             </Button>

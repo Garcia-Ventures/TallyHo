@@ -1,12 +1,17 @@
-import { Button, Card, CardContent, Text } from '@gv-tech/ui-native';
+import { Button, Text } from '@gv-tech/ui-native';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { useTallyHoTheme } from '../hooks/useTallyHoTheme';
 import { nativeSound } from '../services/audio';
 import type { GameSession, Player, RoundScore } from '../types/game';
 import { calculatePlayerTotals } from '../utils/scoring';
 import { applyKeypadDigit, ScoreKeypadGrid } from './ScoreKeypadGrid';
 import { ScreenContainer } from './ScreenContainer';
+import { MarkerButton } from './stationery/MarkerButton';
+import { MarkerLabel } from './stationery/MarkerLabel';
+import { PaperCard } from './stationery/PaperCard';
+import { ScoreNumber } from './stationery/ScoreNumber';
 
 interface PlayModeViewProps {
   game: GameSession;
@@ -21,6 +26,7 @@ export const PlayModeView: React.FC<PlayModeViewProps> = ({
   onFlipToDashboard,
   onEndMatch,
 }) => {
+  const { ink, paper, card, marker, markerInk, marginInk, rule } = useTallyHoTheme();
   const isUno = game.presetId === 'uno';
   const [selectedPlayerIndex, setSelectedPlayerIndex] = useState(0);
   const [scoreInput, setScoreInput] = useState('');
@@ -29,7 +35,7 @@ export const PlayModeView: React.FC<PlayModeViewProps> = ({
 
   const activePlayer: Player | undefined = game.players[selectedPlayerIndex];
   const totals = useMemo(() => calculatePlayerTotals(game), [game]);
-  const currentRoundNumber = game.rounds.length > 0 ? game.rounds.length : 1;
+  const currentRoundNumber = game.rounds.at(-1)?.roundNumber ?? 1;
 
   const handleKeyTap = (key: string) => {
     if (key === 'DEL' || key === 'CLR') {
@@ -81,25 +87,22 @@ export const PlayModeView: React.FC<PlayModeViewProps> = ({
     <ScreenContainer maxWidth="4xl">
       <View className="gap-4">
         {/* Header Controls */}
-        <Card className="border-border bg-card flex-row items-center justify-between rounded-2xl border p-4 shadow">
-          <CardContent className="w-full flex-row items-center justify-between gap-2 p-0">
-            <View className="min-w-0 flex-1 gap-0.5 pr-2">
-              <Text className="text-chip-mustard text-[10px] font-black tracking-widest uppercase">
+        <PaperCard>
+          <View className="flex-row flex-wrap items-center justify-between gap-2">
+            <View className="gap-1">
+              <Text className="text-xs font-bold" style={{ color: marginInk }}>
                 {isUno ? 'Uno Play Mode' : 'Turn-by-Turn Play Mode'}
               </Text>
-              <Text className="text-foreground text-lg font-black" numberOfLines={1}>
-                Round {currentRoundNumber}
-              </Text>
+              <MarkerLabel>{`Round ${currentRoundNumber}`}</MarkerLabel>
             </View>
-
-            <View className="flex-row items-center gap-2">
+            <View className="flex-row flex-wrap items-center gap-2">
               <Button
                 onPress={() => {
                   nativeSound.playNavigationTap();
                   onFlipToDashboard();
                 }}
                 variant="outline"
-                className="border-border bg-popover h-10 min-h-[40px] shrink-0 flex-row items-center justify-center rounded-xl px-3 py-0"
+                className="border-border bg-popover h-11 min-h-[44px] shrink-0 flex-row items-center justify-center rounded-xl px-3 py-0"
               >
                 <Text className="text-foreground text-xs leading-none font-bold">📋 Dashboard</Text>
               </Button>
@@ -108,13 +111,13 @@ export const PlayModeView: React.FC<PlayModeViewProps> = ({
                   nativeSound.playNavigationTap();
                   onEndMatch();
                 }}
-                className="bg-ink-stamp h-10 min-h-[40px] shrink-0 flex-row items-center justify-center rounded-xl px-3.5 py-0"
+                className="bg-ink-stamp h-11 min-h-[44px] shrink-0 flex-row items-center justify-center rounded-xl px-3.5 py-0"
               >
                 <Text className="text-xs leading-none font-bold text-white">🏆 End</Text>
               </Button>
             </View>
-          </CardContent>
-        </Card>
+          </View>
+        </PaperCard>
 
         {isUno && (
           <Text className="text-foreground text-sm">
@@ -136,9 +139,11 @@ export const PlayModeView: React.FC<PlayModeViewProps> = ({
                   nativeSound.playPlayerSwitch();
                   setSelectedPlayerIndex(idx);
                 }}
-                className={`will-change-variable min-w-[115px] shrink-0 items-center gap-1 rounded-2xl border p-3 ${
-                  isSelected ? 'border-chip-mustard bg-chip-mustard/15 border-2 shadow-sm' : 'border-border bg-card'
-                }`}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isSelected }}
+                accessibilityLabel={player.name}
+                className="max-w-[200px] min-w-[115px] shrink-0 items-center gap-1 rounded-xl border-2 p-3"
+                style={{ backgroundColor: isSelected ? marker : card, borderColor: isSelected ? marginInk : rule }}
               >
                 <View
                   className="h-8 w-8 items-center justify-center rounded-full"
@@ -146,10 +151,14 @@ export const PlayModeView: React.FC<PlayModeViewProps> = ({
                 >
                   <Text className="text-xs font-black text-white">{player.initials}</Text>
                 </View>
-                <Text className="text-foreground text-xs font-bold" numberOfLines={1}>
+                <Text className="text-sm font-bold" style={{ color: isSelected ? markerInk : ink }} numberOfLines={1}>
+                  {isSelected ? '✓ ' : ''}
                   {player.name}
                 </Text>
-                <Text className="text-muted-foreground text-[10px] font-extrabold">
+                <Text
+                  className="text-xs font-bold"
+                  style={{ color: isSelected ? markerInk : ink, fontVariant: ['tabular-nums'] }}
+                >
                   Total: {totals[player.id] || 0} pts
                 </Text>
               </Pressable>
@@ -159,43 +168,42 @@ export const PlayModeView: React.FC<PlayModeViewProps> = ({
 
         {/* Score Input Card */}
         {activePlayer && (
-          <Card className="border-border bg-card gap-4 rounded-2xl border p-4 shadow-sm">
-            <CardContent className="gap-4 p-0">
-              <View className="border-border flex-row items-center justify-between border-b pb-3">
-                <View className="flex-row items-center gap-2.5">
-                  <View
-                    className="h-9 w-9 items-center justify-center rounded-full"
-                    style={{ backgroundColor: activePlayer.color }}
-                  >
-                    <Text className="text-sm font-black text-white">{activePlayer.initials}</Text>
-                  </View>
-                  <View>
-                    <Text className="text-muted-foreground text-xs">
-                      {isUno ? 'Round winner' : 'Logging score for:'}
-                    </Text>
-                    <Text className="text-foreground text-base font-black">{activePlayer.name}</Text>
-                  </View>
+          <PaperCard>
+            <View
+              className="flex-row flex-wrap items-center justify-between gap-2 border-b pb-3"
+              style={{ borderColor: rule }}
+            >
+              <View className="min-w-[120px] flex-1 flex-row items-center gap-2.5">
+                <View
+                  className="h-9 w-9 items-center justify-center rounded-full"
+                  style={{ backgroundColor: activePlayer.color }}
+                >
+                  <Text className="text-sm font-black text-white">{activePlayer.initials}</Text>
                 </View>
-
-                <View className="border-border bg-popover items-end rounded-xl border px-3.5 py-1.5">
-                  <Text className="text-muted-foreground text-[10px]">Points Entry</Text>
-                  <Text className="text-foreground text-2xl font-black">{scoreInput || '0'}</Text>
+                <View className="min-w-0 flex-1">
+                  <Text className="text-muted-foreground text-xs">{isUno ? 'Round winner' : 'Logging score for:'}</Text>
+                  <Text className="text-foreground text-base font-black">{activePlayer.name}</Text>
                 </View>
               </View>
 
-              <View className="mx-auto w-full max-w-xs">
-                <ScoreKeypadGrid onKey={handleKeyTap} />
-              </View>
-
-              {/* Submit Button */}
-              <Button
-                onPress={handleSubmit}
-                className="bg-chip-sage mx-auto h-14 w-full max-w-xs items-center justify-center rounded-2xl py-0 shadow"
+              <View
+                className="max-w-full items-end rounded-lg border px-3 py-1"
+                style={{ backgroundColor: paper, borderColor: rule }}
               >
-                <Text className="text-base leading-none font-black text-white">✓ Submit Round Score</Text>
-              </Button>
-            </CardContent>
-          </Card>
+                <Text className="text-xs" style={{ color: marginInk }}>
+                  Points Entry
+                </Text>
+                <ScoreNumber>{scoreInput || '0'}</ScoreNumber>
+              </View>
+            </View>
+
+            <View className="mx-auto w-full max-w-xs">
+              <ScoreKeypadGrid onKey={handleKeyTap} />
+            </View>
+
+            {/* Submit Button */}
+            <MarkerButton onPress={handleSubmit}>✓ Submit Round Score</MarkerButton>
+          </PaperCard>
         )}
       </View>
     </ScreenContainer>

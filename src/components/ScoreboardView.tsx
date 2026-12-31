@@ -6,8 +6,10 @@ import { useTallyHoTheme } from '../hooks/useTallyHoTheme';
 import type { GameSession, Player } from '../types/game';
 import { calculatePlayerTotals, getSortedPlayers } from '../utils/scoring';
 import { ScreenContainer } from './ScreenContainer';
+import { MarkerButton } from './stationery/MarkerButton';
 import { MarkerLabel } from './stationery/MarkerLabel';
 import { PaperCard } from './stationery/PaperCard';
+import { ScoreNumber } from './stationery/ScoreNumber';
 
 interface ScoreboardViewProps {
   game: GameSession;
@@ -26,7 +28,7 @@ export const ScoreboardView: React.FC<ScoreboardViewProps> = ({
   onEndMatch,
   onReorderPlayers,
 }) => {
-  const { ink, rule } = useTallyHoTheme();
+  const { ink, rule, card, marginInk, marker, markerInk } = useTallyHoTheme();
   const totals = useMemo(() => calculatePlayerTotals(game), [game]);
   const sortedPlayers = useMemo(() => getSortedPlayers(game, totals), [game, totals]);
   const leaderScore = totals[sortedPlayers[0]?.id] || 0;
@@ -65,12 +67,9 @@ export const ScoreboardView: React.FC<ScoreboardViewProps> = ({
 
           {/* Hero Actions Bar */}
           <View className="flex-row flex-wrap items-center gap-2">
-            <Button
-              onPress={onFlipToPlayMode}
-              className="bg-ink-stamp h-11 min-h-[44px] min-w-[155px] flex-1 flex-row items-center justify-center rounded-xl px-3 py-0 shadow"
-            >
-              <Text className="text-xs leading-none font-black text-white">🎮 Enter Play Mode →</Text>
-            </Button>
+            <MarkerButton compact onPress={onFlipToPlayMode}>
+              🎮 Enter Play Mode →
+            </MarkerButton>
 
             <Button
               onPress={onOpenRoundHistory}
@@ -100,9 +99,8 @@ export const ScoreboardView: React.FC<ScoreboardViewProps> = ({
             return (
               <Card
                 key={player.id}
-                className={`will-change-variable border-border w-[47.5%] min-w-[140px] overflow-hidden rounded-2xl border shadow-xs sm:w-[31.5%] md:w-[23.5%] ${
-                  hasLoggedCurrentRound ? 'bg-muted/70' : 'bg-card'
-                }`}
+                className="w-[47.5%] min-w-[140px] overflow-hidden rounded-xl border shadow-none sm:w-[31.5%] md:w-[23.5%]"
+                style={{ backgroundColor: card, borderColor: rule }}
               >
                 {/* Color Strip */}
                 <View className="h-1.5 w-full" style={{ backgroundColor: player.color }} />
@@ -120,38 +118,42 @@ export const ScoreboardView: React.FC<ScoreboardViewProps> = ({
                         {player.name}
                       </Text>
                     </View>
-
-                    {isLeader && (
-                      <View className="bg-chip-mustard shrink-0 rounded px-1.5 py-0.5">
-                        <Text className="text-[9px] font-black text-black">👑 1st</Text>
-                      </View>
-                    )}
                   </View>
-
-                  {/* Score Number Display */}
-                  <View>
-                    <Text className="text-foreground text-2xl font-black">{totalScore}</Text>
-                    <Text className="text-muted-foreground text-[10px]">
-                      {isLeader ? 'Leader' : `${diffFromLeader > 0 ? `+${diffFromLeader}` : diffFromLeader} pts`}
+                  <View className="gap-1">
+                    <ScoreNumber>{totalScore}</ScoreNumber>
+                    <Text
+                      className="self-start rounded px-1.5 py-0.5 text-xs font-bold"
+                      style={isLeader ? { backgroundColor: marker, color: markerInk } : { color: ink }}
+                    >
+                      {isLeader ? 'Leader' : `${diffFromLeader > 0 ? '+' : ''}${diffFromLeader} pts`}
                     </Text>
                   </View>
 
                   {/* Card Action */}
-                  <View className="border-border border-t pt-2">
+                  <View className="border-t pt-2" style={{ borderColor: rule }}>
                     {hasLoggedCurrentRound ? (
                       <View className="flex-row items-center justify-between">
-                        <Text className="text-chip-sage text-[10px] font-bold">✓ Done</Text>
-                        <Button onPress={() => onOpenScoreKeypad(player)} variant="ghost" size="sm" className="p-0.5">
-                          <Text className="text-muted-foreground text-[10px] underline">Edit</Text>
+                        <Text className="text-xs font-bold" style={{ color: marginInk }}>
+                          ✓ Done
+                        </Text>
+                        <Button
+                          onPress={() => onOpenScoreKeypad(player)}
+                          variant="ghost"
+                          size="sm"
+                          className="h-11 min-w-11 p-0.5"
+                        >
+                          <Text className="text-foreground text-xs underline">Edit</Text>
                         </Button>
                       </View>
                     ) : (
                       <Button
                         onPress={() => onOpenScoreKeypad(player)}
                         variant="outline"
-                        className="border-border bg-popover h-8 min-h-8 w-full items-center justify-center rounded-lg py-0"
+                        className="h-11 w-full items-center justify-center rounded-lg py-0"
                       >
-                        <Text className="text-foreground text-[11px] leading-none font-bold">+ Score</Text>
+                        <Text className="text-sm font-bold" style={{ color: marginInk }}>
+                          + Score
+                        </Text>
                       </Button>
                     )}
                   </View>
