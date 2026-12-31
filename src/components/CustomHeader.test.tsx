@@ -5,17 +5,7 @@ const theme = vi.hoisted(() => ({ resolvedTheme: 'light' }));
 vi.mock('@gv-tech/ui-native', () => ({ useTheme: () => theme }));
 
 vi.mock('react-native-svg', () => ({
-  default: ({
-    children,
-    accessibilityLabel,
-    viewBox,
-    width,
-    height,
-  }: React.ComponentProps<'svg'> & { accessibilityLabel: string }) => (
-    <svg aria-label={accessibilityLabel} viewBox={viewBox} width={width} height={height}>
-      {children}
-    </svg>
-  ),
+  default: 'svg',
   G: 'g',
   Path: 'path',
 }));
@@ -67,7 +57,8 @@ describe('CustomHeader Component', () => {
   it('renders web header with logo on home route', () => {
     const html = renderToString(<CustomHeader options={{ title: 'Home' }} route={{ name: 'index' }} />);
 
-    expect(html).toContain('TallyHo Logo');
+    expect(html).toContain('role="img"');
+    expect(html).toContain('aria-label="TallyHo Logo"');
   });
 
   it('renders web header with custom title on inner screen route', () => {

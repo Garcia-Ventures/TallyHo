@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
 
 import { PALETTE } from '../../constants/colors';
@@ -78,15 +79,12 @@ export function BrandWordmark({ ink }: InkProps) {
 
 export function BrandLogo({ width = 140, height = 40 }: { width?: number; height?: number }) {
   const { ink } = useTallyHoTheme();
+  const accessibility =
+    Platform.OS === 'web'
+      ? { role: 'img' as const, 'aria-label': 'TallyHo Logo' }
+      : { accessible: true, accessibilityRole: 'image' as const, accessibilityLabel: 'TallyHo Logo' };
   return (
-    <Svg
-      width={width}
-      height={height}
-      viewBox="0 0 1376 405"
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel="TallyHo Logo"
-    >
+    <Svg width={width} height={height} viewBox="0 0 1376 405" {...accessibility}>
       <BrandMark ink={ink} />
       <BrandWordmark ink={ink} />
     </Svg>
