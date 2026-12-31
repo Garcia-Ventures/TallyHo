@@ -1,4 +1,4 @@
-import '../src/global.css';
+import '../src/styles';
 import '../src/shim-require';
 import { ThemeProvider } from '@gv-tech/ui-native';
 import * as Sentry from '@sentry/react-native';

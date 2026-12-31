@@ -23,7 +23,13 @@ export default defineConfig(
     overrides: [
       {
         // Required side-effect imports: global CSS, CJS shim, RN type augmentation.
-        files: ['app/_layout.tsx', 'src/shim-require.test.ts', 'src/native-types.d.ts'],
+        files: [
+          'app/_layout.tsx',
+          'src/styles.ts',
+          'src/styles.web.ts',
+          'src/shim-require.test.ts',
+          'src/native-types.d.ts',
+        ],
         rules: { 'import/no-unassigned-import': 'off' },
       },
       {

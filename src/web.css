@@ -1,0 +1,7 @@
+/* ThemeProvider sets .dark on the document for both overrides and system mode. */
+@import '@gv-tech/design-tokens/theme.css';
+@import 'tailwindcss';
+@import 'nativewind/theme';
+@import './tallyho.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
