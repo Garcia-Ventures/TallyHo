@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 
 import tailwindcss from '@tailwindcss/postcss';
-import postcss from 'postcss';
+import postcss, { parse } from 'postcss';
 import { expect, it } from 'vitest';
 
 async function compile(from) {
@@ -24,4 +24,10 @@ it('keeps the Appearance media query and dynamic colors for native', async () =>
   const css = await compile('src/global.css');
   expect(css).toMatch(/@media\s*\(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{[^}]*--color-foreground:/);
   expect(css).toContain('var(--color-foreground)');
+});
+
+it('keeps layout utilities outside cascade layers so React Native Web defaults cannot override them', async () => {
+  const root = parse(await compile('src/web.css'));
+  const selectors = root.nodes.filter((node) => node.type === 'rule').map((rule) => rule.selector);
+  expect(selectors).toEqual(expect.arrayContaining(['.flex-row', '.absolute', '.items-center', '.font-bold', '.p-3']));
 });

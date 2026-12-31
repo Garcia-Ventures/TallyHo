@@ -1,6 +1,9 @@
 /* ThemeProvider sets .dark on the document for both overrides and system mode. */
 @import '@gv-tech/design-tokens/theme.css';
-@import 'tailwindcss';
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+/* React Native Web emits unlayered defaults. Utilities need equal cascade priority. */
+@import 'tailwindcss/utilities.css';
 @import 'nativewind/theme';
 @import './tallyho.css';
 
