@@ -1,11 +1,10 @@
 import React from 'react';
 import type { ColorValue, StyleProp, ViewStyle } from 'react-native';
-import { Image, Platform, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { Image, Platform, StyleSheet, Text, View } from 'react-native';
 
 import logoHorizontalDark from '../../assets/logo-horizontal-dark.png';
 import logoHorizontal from '../../assets/logo-horizontal.png';
-import { PALETTE } from '../constants/colors';
-import { useSettingsStore } from '../stores/useSettingsStore';
+import { useTallyHoTheme } from '../hooks/useTallyHoTheme';
 
 export interface CustomHeaderProps {
   options: {
@@ -25,21 +24,19 @@ export interface CustomHeaderProps {
 }
 
 export function CustomHeader({ options, route, back }: CustomHeaderProps) {
-  const themeMode = useSettingsStore((state) => state.settings.themeMode);
-  const systemScheme = useColorScheme();
+  const { isDark, card } = useTallyHoTheme();
 
   if (Platform.OS !== 'web') {
     return null;
   }
 
-  const isDark = themeMode === 'dark' || (themeMode === 'system' && systemScheme === 'dark');
   const logoSource = isDark ? logoHorizontalDark : logoHorizontal;
 
   const isHome = route.name === 'index';
   const title = options.title || route.name;
   const maxWidthClass = options.maxWidthClass || 'max-w-4xl';
   const headerStyleObj = StyleSheet.flatten(options.headerStyle);
-  const backgroundColor = headerStyleObj?.backgroundColor || (isDark ? PALETTE.dark.card : PALETTE.paper[100]);
+  const backgroundColor = headerStyleObj?.backgroundColor || card;
 
   return (
     <View className="border-border w-full border-b" style={{ backgroundColor }}>

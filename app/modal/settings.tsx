@@ -1,6 +1,6 @@
 import { Text } from '@gv-tech/ui-native';
 import { useState } from 'react';
-import { Image, ScrollView, useColorScheme, View } from 'react-native';
+import { Image, ScrollView, View } from 'react-native';
 
 import logoHorizontalDark from '../../assets/logo-horizontal-dark.png';
 import logoHorizontal from '../../assets/logo-horizontal.png';
@@ -11,13 +11,11 @@ import { SettingsAppearanceSection } from '../../src/components/settings/Setting
 import { SettingsDataSection } from '../../src/components/settings/SettingsDataSection';
 import { SettingsFeedbackSection } from '../../src/components/settings/SettingsFeedbackSection';
 import { SettingsPurchasesSection } from '../../src/components/settings/SettingsPurchasesSection';
-import { useSettingsStore } from '../../src/stores/useSettingsStore';
+import { useTallyHoTheme } from '../../src/hooks/useTallyHoTheme';
 import { getAppVersionLabel } from '../../src/utils/appInfo';
 
 export default function SettingsModal() {
-  const themeMode = useSettingsStore((state) => state.settings.themeMode);
-  const systemScheme = useColorScheme();
-  const isDark = themeMode === 'dark' || (themeMode === 'system' && systemScheme === 'dark');
+  const { isDark } = useTallyHoTheme();
   const [isRemoveAdsModalOpen, setIsRemoveAdsModalOpen] = useState(false);
   const [isRestoreModalOpen, setIsRestoreModalOpen] = useState(false);
 

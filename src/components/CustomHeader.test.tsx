@@ -1,12 +1,15 @@
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+const theme = vi.hoisted(() => ({ resolvedTheme: 'light' }));
+vi.mock('@gv-tech/ui-native', () => ({ useTheme: () => theme }));
+
 vi.mock('react-native', () => ({
   Platform: { OS: 'web' },
   View: ({ children, ...props }: React.ComponentProps<'div'>) => <div {...props}>{children}</div>,
   Text: ({ children, ...props }: React.ComponentProps<'span'>) => <span {...props}>{children}</span>,
   Image: ({ alt = '', ...props }: React.ComponentProps<'img'>) => <img alt={alt} {...props} />,
-  useColorScheme: () => 'light',
+
   StyleSheet: {
     flatten: (style: unknown) => {
       if (Array.isArray(style)) {
@@ -20,6 +23,16 @@ vi.mock('react-native', () => ({
 import { CustomHeader } from './CustomHeader';
 
 describe('CustomHeader Component', () => {
+  it.each([
+    ['light', '#F7F4EE', 'logo-horizontal.png'],
+    ['dark', '#232624', 'logo-horizontal-dark.png'],
+  ])('uses the resolved %s theme for both card and artwork', (mode, color, asset) => {
+    theme.resolvedTheme = mode;
+    const html = renderToString(<CustomHeader options={{}} route={{ name: 'index' }} />);
+    expect(html).toContain(color);
+    expect(html).toContain(asset);
+  });
+
   it('renders web header with logo on home route', () => {
     const html = renderToString(<CustomHeader options={{ title: 'Home' }} route={{ name: 'index' }} />);
 
