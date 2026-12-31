@@ -3,9 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const replace = vi.fn();
 const back = vi.fn();
+const canGoBack = vi.fn();
 
 vi.mock('expo-router', () => ({
-  useRouter: () => ({ replace, back }),
+  useRouter: () => ({ replace, back, canGoBack }),
   useLocalSearchParams: () => ({ playerId: 'p1' }),
 }));
 
@@ -29,6 +30,7 @@ describe('keypad route', () => {
   beforeEach(() => {
     replace.mockReset();
     back.mockReset();
+    canGoBack.mockReturnValue(true);
     storage.clearAll();
     useGameStore.setState({ activeGame: null, matchHistory: [], isPlayMode: false });
     useGameStore.getState().createGame({
@@ -45,6 +47,17 @@ describe('keypad route', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save Round Score' }));
     expect(replace).toHaveBeenCalledWith('/modal/game-over');
     expect(useGameStore.getState().activeGame?.status).toBe('COMPLETED');
+  });
+
+  it('replaces a directly opened keypad with the active match', () => {
+    const game = useGameStore.getState().activeGame;
+    if (!game) throw new Error('Missing match');
+    useGameStore.setState({ activeGame: { ...game, targetScore: 500 } });
+    canGoBack.mockReturnValue(false);
+    render(<KeypadModalRoute />);
+    fireEvent.click(screen.getByRole('button', { name: 'Save Round Score' }));
+    expect(back).not.toHaveBeenCalled();
+    expect(replace).toHaveBeenCalledWith(`/match/${game.id}`);
   });
 
   it('returns to the match with a single back() when the score does not win', () => {

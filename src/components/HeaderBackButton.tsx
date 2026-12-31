@@ -5,6 +5,7 @@ import { Pressable, Text } from 'react-native';
 
 import { PALETTE } from '../constants/colors';
 import { nativeSound } from '../services/audio';
+import { backOrReplace } from '../utils/backOrReplace';
 
 interface HeaderBackButtonProps {
   onPress?: () => void;
@@ -19,10 +20,8 @@ export const HeaderBackButton: React.FC<HeaderBackButtonProps> = ({ onPress, lab
     nativeSound.playNavigationTap();
     if (onPress) {
       onPress();
-    } else if (router.canGoBack()) {
-      router.back();
     } else {
-      router.push('/');
+      backOrReplace(router);
     }
   };
 

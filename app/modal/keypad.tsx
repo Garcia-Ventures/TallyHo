@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { ScoreKeypadModal } from '../../src/components/ScoreKeypadModal';
 import { useGameStore } from '../../src/stores/useGameStore';
+import { backOrReplace } from '../../src/utils/backOrReplace';
 
 export default function KeypadModalRoute() {
   const router = useRouter();
@@ -25,7 +26,7 @@ export default function KeypadModalRoute() {
           if (result.hasWinner) {
             router.replace('/modal/game-over');
           } else {
-            router.back();
+            backOrReplace(router, `/match/${activeGame.id}`);
           }
         }}
       />

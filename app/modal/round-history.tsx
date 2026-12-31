@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { RoundHistoryModal } from '../../src/components/RoundHistoryModal';
 import { useGameStore } from '../../src/stores/useGameStore';
+import { backOrReplace } from '../../src/utils/backOrReplace';
 
 export default function RoundHistoryModalRoute() {
   const router = useRouter();
@@ -17,7 +18,7 @@ export default function RoundHistoryModalRoute() {
     <View className="bg-background flex-1">
       <RoundHistoryModal
         game={activeGame}
-        onClose={() => router.back()}
+        onClose={() => backOrReplace(router, `/match/${activeGame.id}`)}
         onUpdateRounds={(updated) => updateRounds(updated)}
       />
     </View>

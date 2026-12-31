@@ -5,6 +5,7 @@ import { Pressable } from 'react-native';
 
 import { PALETTE } from '../constants/colors';
 import { nativeSound } from '../services/audio';
+import { backOrReplace } from '../utils/backOrReplace';
 
 interface HeaderCloseButtonProps {
   onPress?: () => void;
@@ -19,7 +20,7 @@ export const HeaderCloseButton: React.FC<HeaderCloseButtonProps> = ({ onPress, t
     if (onPress) {
       onPress();
     } else {
-      router.back();
+      backOrReplace(router);
     }
   };
 

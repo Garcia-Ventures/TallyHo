@@ -19,17 +19,14 @@ import { View } from 'react-native';
 import { ScreenContainer } from '../src/components/ScreenContainer';
 import { PaperCard } from '../src/components/stationery/PaperCard';
 import { useTallyHoTheme } from '../src/hooks/useTallyHoTheme';
+import { backOrReplace } from '../src/utils/backOrReplace';
 
 export default function PrivacyPolicyScreen() {
   const { marginInk, marker, markerInk } = useTallyHoTheme();
   const router = useRouter();
 
   const handleBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.push('/');
-    }
+    backOrReplace(router);
   };
 
   return (

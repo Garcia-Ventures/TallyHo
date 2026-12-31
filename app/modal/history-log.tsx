@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { HistoryLogModal } from '../../src/components/HistoryLogModal';
 import { useGameStore } from '../../src/stores/useGameStore';
+import { backOrReplace } from '../../src/utils/backOrReplace';
 
 export default function HistoryLogModalRoute() {
   const router = useRouter();
@@ -15,7 +16,7 @@ export default function HistoryLogModalRoute() {
         history={matchHistory}
         onClearHistory={() => {
           clearHistory();
-          router.back();
+          backOrReplace(router);
         }}
       />
     </View>
