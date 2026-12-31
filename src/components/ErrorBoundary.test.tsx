@@ -51,6 +51,7 @@ describe('ErrorBoundary Component', () => {
 
     expect(html).toContain('Oops! Something went wrong');
     expect(html).toContain('Try Again');
+    expect(html).toContain('restart the app');
   });
 
   it('renders custom fallback element when provided in props', () => {

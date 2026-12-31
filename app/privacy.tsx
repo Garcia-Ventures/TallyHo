@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Text } from '@gv-tech/ui-native';
+import { Badge, Button, CardContent, CardHeader, CardTitle, Text } from '@gv-tech/ui-native';
 import { useRouter } from 'expo-router';
 import {
   Activity,
@@ -17,9 +17,11 @@ import {
 import { View } from 'react-native';
 
 import { ScreenContainer } from '../src/components/ScreenContainer';
-import { PALETTE } from '../src/constants/colors';
+import { PaperCard } from '../src/components/stationery/PaperCard';
+import { useTallyHoTheme } from '../src/hooks/useTallyHoTheme';
 
 export default function PrivacyPolicyScreen() {
+  const { marginInk, marker, markerInk } = useTallyHoTheme();
   const router = useRouter();
 
   const handleBack = () => {
@@ -34,11 +36,11 @@ export default function PrivacyPolicyScreen() {
     <ScreenContainer maxWidth="4xl" padding="normal">
       <View className="gap-6 py-2">
         {/* HERO BANNER */}
-        <Card className="border-chip-sage/30 bg-chip-sage/10 p-6 shadow-sm">
+        <PaperCard>
           <CardContent className="gap-3 p-0">
             <View className="flex-row items-center gap-3">
-              <View className="bg-chip-sage h-11 w-11 items-center justify-center rounded-2xl">
-                <ShieldCheck size={24} color={PALETTE.white} />
+              <View style={{ backgroundColor: marker }} className="h-11 w-11 items-center justify-center rounded-2xl">
+                <ShieldCheck size={24} color={markerInk} />
               </View>
               <View className="flex-1">
                 <Text className="text-foreground text-xl font-black">TallyHo Privacy Policy</Text>
@@ -55,23 +57,23 @@ export default function PrivacyPolicyScreen() {
             </Text>
             <View className="flex-row items-center gap-2 pt-1">
               <Badge className="bg-chip-sage/20 border-chip-sage/30 border">
-                <Text className="text-chip-sage text-[10px] font-black">Effective: November 21, 2026</Text>
+                <Text className="text-foreground text-xs font-black">Effective: November 21, 2026</Text>
               </Badge>
               <Badge className="border-border bg-popover border">
                 <Text className="text-muted-foreground text-[10px] font-bold">Version 1.3.0</Text>
               </Badge>
             </View>
           </CardContent>
-        </Card>
+        </PaperCard>
 
         {/* Play listing deletion URL: https://tallyho.gventureshq.com/privacy */}
-        <Card className="border-border bg-card p-6 shadow-sm">
-          <CardHeader className="mb-4 gap-1 p-0">
+        <PaperCard>
+          <CardHeader className="gap-1 p-0">
             <View className="flex-row items-center gap-2.5">
               <View className="bg-status-error-bg h-8 w-8 items-center justify-center rounded-full">
-                <Mail size={18} color={PALETTE.status.errorText} />
+                <Mail size={18} color={marginInk} />
               </View>
-              <CardTitle className="text-foreground text-lg font-black">
+              <CardTitle className="text-foreground text-lg font-bold italic">
                 Request deletion of your TallyHo data
               </CardTitle>
             </View>
@@ -144,21 +146,21 @@ export default function PrivacyPolicyScreen() {
               </Text>
             </View>
           </CardContent>
-        </Card>
+        </PaperCard>
 
         {/* SECTION 1: CORE DATA PRINCIPLES */}
-        <Card className="border-border bg-card p-6 shadow-sm">
-          <CardHeader className="mb-4 gap-1 p-0">
+        <PaperCard>
+          <CardHeader className="gap-1 p-0">
             <View className="flex-row items-center gap-2.5">
               <View className="bg-chip-sage/15 h-8 w-8 items-center justify-center rounded-full">
-                <Lock size={18} color={PALETTE.chip.sage} />
+                <Lock size={18} color={marginInk} />
               </View>
-              <CardTitle className="text-foreground text-lg font-black">1. Core Data Philosophy</CardTitle>
+              <CardTitle className="text-foreground text-lg font-bold italic">1. Core Data Philosophy</CardTitle>
             </View>
           </CardHeader>
           <CardContent className="gap-3 p-0">
             <View className="border-border bg-popover/50 flex-row items-start gap-3 rounded-xl border p-3.5">
-              <CheckCircle2 size={18} color={PALETTE.chip.sage} className="mt-0.5" />
+              <CheckCircle2 size={18} color={marginInk} className="mt-0.5" />
               <View className="flex-1">
                 <Text className="text-foreground mb-1 text-xs font-bold">Local-First Architecture</Text>
                 <Text className="text-muted-foreground text-xs leading-5 font-medium">
@@ -170,7 +172,7 @@ export default function PrivacyPolicyScreen() {
             </View>
 
             <View className="border-border bg-popover/50 flex-row items-start gap-3 rounded-xl border p-3.5">
-              <CheckCircle2 size={18} color={PALETTE.chip.sage} className="mt-0.5" />
+              <CheckCircle2 size={18} color={marginInk} className="mt-0.5" />
               <View className="flex-1">
                 <Text className="text-foreground mb-1 text-xs font-bold">No Cross-App Ad Profile</Text>
                 <Text className="text-muted-foreground text-xs leading-5 font-medium">
@@ -183,16 +185,16 @@ export default function PrivacyPolicyScreen() {
               </View>
             </View>
           </CardContent>
-        </Card>
+        </PaperCard>
 
         {/* SECTION 2: DATA SAFETY TABLE */}
-        <Card className="border-border bg-card p-6 shadow-sm">
-          <CardHeader className="mb-4 gap-1 p-0">
+        <PaperCard>
+          <CardHeader className="gap-1 p-0">
             <View className="flex-row items-center gap-2.5">
               <View className="bg-chip-purple/15 h-8 w-8 items-center justify-center rounded-full">
-                <Database size={18} color={PALETTE.chip.purple} />
+                <Database size={18} color={marginInk} />
               </View>
-              <CardTitle className="text-foreground text-lg font-black">
+              <CardTitle className="text-foreground text-lg font-bold italic">
                 2. Data Collection &amp; Safety Declaration
               </CardTitle>
             </View>
@@ -254,16 +256,18 @@ export default function PrivacyPolicyScreen() {
               </View>
             </View>
           </CardContent>
-        </Card>
+        </PaperCard>
 
         {/* SECTION 3: THIRD PARTY PROCESSORS */}
-        <Card className="border-border bg-card p-6 shadow-sm">
-          <CardHeader className="mb-4 gap-1 p-0">
+        <PaperCard>
+          <CardHeader className="gap-1 p-0">
             <View className="flex-row items-center gap-2.5">
               <View className="bg-chip-mustard/15 h-8 w-8 items-center justify-center rounded-full">
-                <Globe size={18} color={PALETTE.chip.mustard} />
+                <Globe size={18} color={marginInk} />
               </View>
-              <CardTitle className="text-foreground text-lg font-black">3. Third-Party Service Processors</CardTitle>
+              <CardTitle className="text-foreground text-lg font-bold italic">
+                3. Third-Party Service Processors
+              </CardTitle>
             </View>
           </CardHeader>
           <CardContent className="gap-3.5 p-0">
@@ -271,11 +275,11 @@ export default function PrivacyPolicyScreen() {
             <View className="border-border bg-popover gap-2 rounded-xl border p-4">
               <View className="flex-row items-center justify-between">
                 <View className="flex-row items-center gap-2">
-                  <CreditCard size={16} color={PALETTE.chip.mustard} />
+                  <CreditCard size={16} color={marginInk} />
                   <Text className="text-foreground text-xs font-bold">RevenueCat &amp; In-App Billing</Text>
                 </View>
                 <Badge className="border-chip-mustard/40 bg-chip-mustard/20 border">
-                  <Text className="text-chip-mustard text-[10px] font-black">Purchases &amp; Entitlements</Text>
+                  <Text className="text-foreground text-xs font-black">Purchases &amp; Entitlements</Text>
                 </Badge>
               </View>
               <Text className="text-muted-foreground text-xs leading-5 font-medium">
@@ -290,7 +294,7 @@ export default function PrivacyPolicyScreen() {
             <View className="border-border bg-popover gap-2 rounded-xl border p-4">
               <View className="flex-row items-center justify-between">
                 <View className="flex-row items-center gap-2">
-                  <Activity size={16} color={PALETTE.chip.purple} />
+                  <Activity size={16} color={marginInk} />
                   <Text className="text-foreground text-xs font-bold">Sentry (Crash &amp; Health Monitoring)</Text>
                 </View>
                 <Badge className="border border-purple-500/40 bg-purple-500/20">
@@ -309,11 +313,11 @@ export default function PrivacyPolicyScreen() {
             <View className="border-border bg-popover gap-2 rounded-xl border p-4">
               <View className="flex-row items-center justify-between">
                 <View className="flex-row items-center gap-2">
-                  <BarChart3 size={16} color={PALETTE.chip.sage} />
+                  <BarChart3 size={16} color={marginInk} />
                   <Text className="text-foreground text-xs font-bold">OpenPanel (Self-Hosted Anonymous Analytics)</Text>
                 </View>
                 <Badge className="border-chip-sage/40 bg-chip-sage/20 border">
-                  <Text className="text-chip-sage text-[10px] font-black">Anonymous Events</Text>
+                  <Text className="text-foreground text-xs font-black">Anonymous Events</Text>
                 </Badge>
               </View>
               <Text className="text-muted-foreground text-xs leading-5 font-medium">
@@ -328,7 +332,7 @@ export default function PrivacyPolicyScreen() {
             <View className="border-border bg-popover gap-2 rounded-xl border p-4">
               <View className="flex-row items-center justify-between">
                 <View className="flex-row items-center gap-2">
-                  <Mail size={16} color={PALETTE.ink.muted} />
+                  <Mail size={16} color={marginInk} />
                   <Text className="text-foreground text-xs font-bold">Formspree (Direct User Feedback)</Text>
                 </View>
                 <Badge className="border-border bg-card border">
@@ -347,11 +351,11 @@ export default function PrivacyPolicyScreen() {
             <View className="border-border bg-popover gap-2 rounded-xl border p-4">
               <View className="flex-row items-center justify-between">
                 <View className="flex-row items-center gap-2">
-                  <Globe size={16} color={PALETTE.chip.mustard} />
+                  <Globe size={16} color={marginInk} />
                   <Text className="text-foreground text-xs font-bold">Google AdMob (Android banners)</Text>
                 </View>
                 <Badge className="border-chip-mustard/40 bg-chip-mustard/20 border">
-                  <Text className="text-chip-mustard text-[10px] font-black">Non-personalized ads</Text>
+                  <Text className="text-foreground text-xs font-black">Non-personalized ads</Text>
                 </Badge>
               </View>
               <Text className="text-muted-foreground text-xs leading-5 font-medium">
@@ -365,16 +369,16 @@ export default function PrivacyPolicyScreen() {
               </Text>
             </View>
           </CardContent>
-        </Card>
+        </PaperCard>
 
         {/* SECTION 4: CROSS-PLATFORM PRO RESTORE & EMAIL USAGE */}
-        <Card className="border-border bg-card p-6 shadow-sm">
-          <CardHeader className="mb-4 gap-1 p-0">
+        <PaperCard>
+          <CardHeader className="gap-1 p-0">
             <View className="flex-row items-center gap-2.5">
               <View className="bg-chip-mustard/15 h-8 w-8 items-center justify-center rounded-full">
-                <Sparkles size={18} color={PALETTE.chip.mustard} />
+                <Sparkles size={18} color={marginInk} />
               </View>
-              <CardTitle className="text-foreground text-lg font-black">
+              <CardTitle className="text-foreground text-lg font-bold italic">
                 4. Cross-Platform Purchases &amp; Email Usage
               </CardTitle>
             </View>
@@ -386,7 +390,7 @@ export default function PrivacyPolicyScreen() {
             </Text>
 
             <View className="border-border bg-popover/50 flex-row items-start gap-3 rounded-xl border p-3.5">
-              <CheckCircle2 size={18} color={PALETTE.chip.mustard} className="mt-0.5" />
+              <CheckCircle2 size={18} color={marginInk} className="mt-0.5" />
               <View className="flex-1">
                 <Text className="text-foreground mb-1 text-xs font-bold">Native Store Restoration</Text>
                 <Text className="text-muted-foreground text-xs leading-5 font-medium">
@@ -398,7 +402,7 @@ export default function PrivacyPolicyScreen() {
             </View>
 
             <View className="border-border bg-popover/50 flex-row items-start gap-3 rounded-xl border p-3.5">
-              <CheckCircle2 size={18} color={PALETTE.chip.mustard} className="mt-0.5" />
+              <CheckCircle2 size={18} color={marginInk} className="mt-0.5" />
               <View className="flex-1">
                 <Text className="text-foreground mb-1 text-xs font-bold">Cross-Device &amp; Web Restoration</Text>
                 <Text className="text-muted-foreground text-xs leading-5 font-medium">
@@ -410,7 +414,7 @@ export default function PrivacyPolicyScreen() {
             </View>
 
             <View className="border-border bg-popover/50 flex-row items-start gap-3 rounded-xl border p-3.5">
-              <CheckCircle2 size={18} color={PALETTE.chip.mustard} className="mt-0.5" />
+              <CheckCircle2 size={18} color={marginInk} className="mt-0.5" />
               <View className="flex-1">
                 <Text className="text-foreground mb-1 text-xs font-bold">No Marketing or Spam</Text>
                 <Text className="text-muted-foreground text-xs leading-5 font-medium">
@@ -421,16 +425,16 @@ export default function PrivacyPolicyScreen() {
               </View>
             </View>
           </CardContent>
-        </Card>
+        </PaperCard>
 
         {/* SECTION 5: DATA CONTROL & DELETION RIGHTS */}
-        <Card className="border-border bg-card p-6 shadow-sm">
-          <CardHeader className="mb-4 gap-1 p-0">
+        <PaperCard>
+          <CardHeader className="gap-1 p-0">
             <View className="flex-row items-center gap-2.5">
               <View className="bg-status-error-bg h-8 w-8 items-center justify-center rounded-full">
-                <RefreshCw size={18} color={PALETTE.status.errorText} />
+                <RefreshCw size={18} color={marginInk} />
               </View>
-              <CardTitle className="text-foreground text-lg font-black">
+              <CardTitle className="text-foreground text-lg font-bold italic">
                 5. Local Data Reset &amp; Erasure Rights
               </CardTitle>
             </View>
@@ -438,7 +442,7 @@ export default function PrivacyPolicyScreen() {
           <CardContent className="gap-3 p-0">
             <View className="border-border bg-popover gap-2 rounded-xl border p-4">
               <View className="flex-row items-center gap-2">
-                <RefreshCw size={16} color={PALETTE.chip.sage} />
+                <RefreshCw size={16} color={marginInk} />
                 <Text className="text-foreground text-xs font-bold">Instant Local Device Purge</Text>
               </View>
               <Text className="text-muted-foreground text-xs leading-5 font-medium">
@@ -450,7 +454,7 @@ export default function PrivacyPolicyScreen() {
 
             <View className="border-border bg-popover gap-2 rounded-xl border p-4">
               <View className="flex-row items-center gap-2">
-                <Mail size={16} color={PALETTE.chip.purple} />
+                <Mail size={16} color={marginInk} />
                 <Text className="text-foreground text-xs font-bold">Permanent Erasure of Submitted Data</Text>
               </View>
               <Text className="text-muted-foreground text-xs leading-5 font-medium">
@@ -463,16 +467,18 @@ export default function PrivacyPolicyScreen() {
               </View>
             </View>
           </CardContent>
-        </Card>
+        </PaperCard>
 
         {/* SECTION 6: CHILDREN'S PRIVACY (COPPA) & SECURITY */}
-        <Card className="border-border bg-card p-6 shadow-sm">
-          <CardHeader className="mb-4 gap-1 p-0">
+        <PaperCard>
+          <CardHeader className="gap-1 p-0">
             <View className="flex-row items-center gap-2.5">
               <View className="bg-chip-navy/15 h-8 w-8 items-center justify-center rounded-full">
-                <UserCheck size={18} color={PALETTE.chip.navy} />
+                <UserCheck size={18} color={marginInk} />
               </View>
-              <CardTitle className="text-foreground text-lg font-black">6. Children’s Privacy &amp; Security</CardTitle>
+              <CardTitle className="text-foreground text-lg font-bold italic">
+                6. Children’s Privacy &amp; Security
+              </CardTitle>
             </View>
           </CardHeader>
           <CardContent className="gap-3 p-0">
@@ -487,16 +493,18 @@ export default function PrivacyPolicyScreen() {
               TLS 1.3 encryption. Cleartext HTTP traffic is completely disabled.
             </Text>
           </CardContent>
-        </Card>
+        </PaperCard>
 
         {/* SECTION 7: DEVELOPER CONTACT */}
-        <Card className="border-border bg-card p-6 shadow-sm">
-          <CardHeader className="mb-4 gap-1 p-0">
+        <PaperCard>
+          <CardHeader className="gap-1 p-0">
             <View className="flex-row items-center gap-2.5">
               <View className="bg-chip-sage/15 h-8 w-8 items-center justify-center rounded-full">
-                <Mail size={18} color={PALETTE.chip.sage} />
+                <Mail size={18} color={marginInk} />
               </View>
-              <CardTitle className="text-foreground text-lg font-black">7. Developer &amp; Legal Contact</CardTitle>
+              <CardTitle className="text-foreground text-lg font-bold italic">
+                7. Developer &amp; Legal Contact
+              </CardTitle>
             </View>
           </CardHeader>
           <CardContent className="gap-3 p-0">
@@ -516,7 +524,7 @@ export default function PrivacyPolicyScreen() {
               </Text>
             </View>
           </CardContent>
-        </Card>
+        </PaperCard>
 
         {/* FOOTER ACTIONS */}
         <View className="items-center justify-center gap-4 py-4">

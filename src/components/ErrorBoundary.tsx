@@ -3,6 +3,7 @@ import type { ErrorInfo, ReactNode } from 'react';
 import { Component } from 'react';
 import { View } from 'react-native';
 
+import { PALETTE } from '../constants/colors';
 import { captureException } from '../utils/sentry';
 
 interface Props {
@@ -43,16 +44,22 @@ export class ErrorBoundary extends Component<Props, State> {
 
       return (
         <View className="will-change-variable bg-background flex-1 items-center justify-center p-6">
-          <Card className="border-border bg-card w-full max-w-md p-6 shadow-md">
-            <CardContent className="items-center gap-4 text-center">
-              <Text className="text-4xl">⚠️</Text>
-              <Text className="text-foreground text-xl font-black">Oops! Something went wrong</Text>
+          <Card className="border-border bg-card w-full max-w-md p-5 shadow-none">
+            <CardContent className="items-center gap-4 border-l py-0 pr-0 pl-4">
+              <Text
+                className="rounded-lg px-4 py-1 text-lg font-black italic"
+                style={{ backgroundColor: PALETTE.stationery.marker, color: PALETTE.ink.primary }}
+              >
+                TallyHo
+              </Text>
+              <Text accessibilityRole="alert" className="text-foreground text-center text-xl font-black">
+                Oops! Something went wrong
+              </Text>
               <Text className="text-muted-foreground text-center text-sm leading-relaxed">
-                Tally Ho encountered an unexpected error. Don't worry—your active game score data is safely saved on
-                your device.
+                Try again to reopen TallyHo. If the problem continues, restart the app.
               </Text>
 
-              <Button onPress={this.handleReset} className="bg-primary mt-2 w-full rounded-xl py-3">
+              <Button onPress={this.handleReset} className="bg-primary mt-2 h-auto min-h-12 w-full rounded-xl py-3">
                 <Text className="text-primary-foreground text-sm font-black">Try Again</Text>
               </Button>
             </CardContent>
