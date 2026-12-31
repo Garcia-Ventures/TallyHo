@@ -26,7 +26,9 @@ vi.mock('react-native', () => ({
   ),
 }));
 
+vi.mock('react-native-svg', () => ({ default: 'svg', Path: 'path' }));
 vi.mock('@gv-tech/ui-native', () => ({
+  useTheme: () => ({ resolvedTheme: 'light' }),
   Badge: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
   Button: ({ children, onPress }: { children?: React.ReactNode; onPress?: () => void }) => (
     <button type="button" onClick={onPress}>
