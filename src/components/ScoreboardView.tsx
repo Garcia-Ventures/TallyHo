@@ -6,8 +6,8 @@ import { useTallyHoTheme } from '../hooks/useTallyHoTheme';
 import type { GameSession, Player } from '../types/game';
 import { calculatePlayerTotals, getSortedPlayers } from '../utils/scoring';
 import { ScreenContainer } from './ScreenContainer';
+import { LiveMarker } from './stationery/LiveMarker';
 import { MarkerButton } from './stationery/MarkerButton';
-import { MarkerLabel } from './stationery/MarkerLabel';
 import { PaperCard } from './stationery/PaperCard';
 import { ScoreNumber } from './stationery/ScoreNumber';
 
@@ -59,7 +59,7 @@ export const ScoreboardView: React.FC<ScoreboardViewProps> = ({
             {game.name}
           </Text>
           <View className="flex-row flex-wrap items-center gap-2 border-b pb-3" style={{ borderColor: rule }}>
-            <MarkerLabel>{`Round ${activeRound.roundNumber}`}</MarkerLabel>
+            <LiveMarker round={activeRound.roundNumber} />
             <Text className="text-sm" style={{ color: ink }}>
               {game.players.length} Players{game.targetScore ? ` • ${game.targetScore} pts target` : ''}
             </Text>

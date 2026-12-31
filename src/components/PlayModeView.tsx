@@ -8,8 +8,8 @@ import type { GameSession, Player, RoundScore } from '../types/game';
 import { calculatePlayerTotals } from '../utils/scoring';
 import { applyKeypadDigit, ScoreKeypadGrid } from './ScoreKeypadGrid';
 import { ScreenContainer } from './ScreenContainer';
+import { LiveMarker } from './stationery/LiveMarker';
 import { MarkerButton } from './stationery/MarkerButton';
-import { MarkerLabel } from './stationery/MarkerLabel';
 import { PaperCard } from './stationery/PaperCard';
 import { ScoreNumber } from './stationery/ScoreNumber';
 
@@ -93,7 +93,7 @@ export const PlayModeView: React.FC<PlayModeViewProps> = ({
               <Text className="text-xs font-bold" style={{ color: marginInk }}>
                 {isUno ? 'Uno Play Mode' : 'Turn-by-Turn Play Mode'}
               </Text>
-              <MarkerLabel>{`Round ${currentRoundNumber}`}</MarkerLabel>
+              <LiveMarker round={currentRoundNumber} />
             </View>
             <View className="flex-row flex-wrap items-center gap-2">
               <Button

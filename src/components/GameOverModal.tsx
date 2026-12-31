@@ -9,8 +9,8 @@ import type { GameSession } from '../types/game';
 import { calculateGameHighlights, calculatePlayerTotals, getSortedPlayers } from '../utils/scoring';
 import { AdBannerCard } from './AdBannerCard';
 import { ScreenContainer } from './ScreenContainer';
+import { LiveMarker } from './stationery/LiveMarker';
 import { MarkerButton } from './stationery/MarkerButton';
-import { MarkerLabel } from './stationery/MarkerLabel';
 import { PaperCard } from './stationery/PaperCard';
 
 interface GameOverModalProps {
@@ -57,7 +57,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({ onClose, game, onR
               </Svg>
             </View>
             <View className="max-w-full">
-              <MarkerLabel>Game Night Champion</MarkerLabel>
+              <LiveMarker victory />
             </View>
             <Text className="text-center text-2xl font-black" style={{ color: ink }}>
               {winner ? `${winner.name} Wins!` : 'Match Completed'}

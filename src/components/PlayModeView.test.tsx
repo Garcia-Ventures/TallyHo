@@ -2,6 +2,13 @@ import { fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+vi.mock('react-native-reanimated', () => ({
+  default: { View: ({ children }: React.PropsWithChildren) => <div>{children}</div> },
+  cancelAnimation: vi.fn(),
+  useAnimatedStyle: vi.fn(),
+  useReducedMotion: () => true,
+  useSharedValue: () => ({ value: 1 }),
+}));
 vi.mock('react-native-svg', () => ({ default: 'svg', Path: 'path' }));
 vi.mock('@gv-tech/ui-native', () => ({
   useTheme: () => ({ resolvedTheme: 'dark' }),
