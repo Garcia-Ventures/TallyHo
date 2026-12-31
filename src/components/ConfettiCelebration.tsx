@@ -1,98 +1,101 @@
-import React, { useEffect } from 'react';
-import { Dimensions, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import { useEffect, useState } from 'react';
+import { Platform, useWindowDimensions, View } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { PALETTE } from '../constants/colors';
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
-
-const CONFETTI_COLORS = [
-  PALETTE.chip.mustard,
+const colors = [
+  PALETTE.stationery.marker,
   PALETTE.chip.sage,
   PALETTE.chip.terracotta,
-  PALETTE.chip.navy,
   PALETTE.ink.stamp,
   PALETTE.chip.purple,
 ];
-const PARTICLE_COUNT = 50;
 
-interface ConfettiParticleProps {
-  index: number;
-}
-
-const Particle: React.FC<ConfettiParticleProps> = ({ index }) => {
-  const startX = Math.random() * SCREEN_WIDTH;
-  const startY = -30;
-
-  const driftX = (Math.random() - 0.5) * 160;
-  const targetY = SCREEN_HEIGHT + 60;
-  const color = CONFETTI_COLORS[index % CONFETTI_COLORS.length];
-  const sizeWidth = Math.random() * 8 + 6;
-  const sizeHeight = Math.random() * 12 + 8;
-
-  const opacity = useSharedValue(1);
-  const translateY = useSharedValue(startY);
-  const translateX = useSharedValue(startX);
-  const rotate = useSharedValue(0);
-
+function Particle({ index, width, height }: { index: number; width: number; height: number }) {
+  const [spec] = useState(() => ({
+    x: Math.random(),
+    drift: (Math.random() - 0.5) * 160,
+    spin: Math.random() > 0.5 ? 720 : -720,
+    delay: Math.random() * 600,
+    duration: 2500 + Math.random() * 1200,
+    width: Math.random() * 8 + 6,
+    height: Math.random() * 12 + 8,
+  }));
+  const progress = useSharedValue(0);
   useEffect(() => {
-    const delay = Math.random() * 600;
-    const duration = 2500 + Math.random() * 1200;
+    progress.value = withDelay(spec.delay, withTiming(1, { duration: spec.duration, easing: Easing.linear }));
+    return () => cancelAnimation(progress);
+  }, [progress, spec]);
 
-    translateX.value = withDelay(delay, withTiming(startX + driftX, { duration }));
-    translateY.value = withDelay(delay, withTiming(targetY, { duration }));
-    rotate.value = withDelay(delay, withTiming(Math.random() > 0.5 ? 720 : -720, { duration }));
-    opacity.value = withDelay(delay + duration - 800, withTiming(0, { duration: 800 }));
-  }, [startX, startY, driftX, targetY, translateX, translateY, rotate, opacity]);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: translateX.value }, { translateY: translateY.value }, { rotate: `${rotate.value}deg` }],
-    opacity: opacity.value,
+  const style = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: spec.x * width + spec.drift * progress.value },
+      { translateY: -30 + (height + 60) * progress.value },
+      { rotate: `${spec.spin * progress.value}deg` },
+    ],
+    opacity: Math.min(1, (1 - progress.value) * 4),
   }));
 
   return (
     <Animated.View
       className="absolute rounded-xs"
-      style={[
-        animatedStyle,
-        {
-          width: sizeWidth,
-          height: sizeHeight,
-          backgroundColor: color,
-        },
-      ]}
+      style={[style, { width: spec.width, height: spec.height, backgroundColor: colors[index % colors.length] }]}
     />
   );
-};
+}
 
-export const ConfettiCelebration: React.FC = () => {
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      import('canvas-confetti')
-        .then((confettiModule) => {
-          const confetti = confettiModule.default || confettiModule;
-          void confetti({
-            particleCount: 60,
-            angle: 60,
-            spread: 55,
-            origin: { x: 0, y: 0.6 },
-          });
-          void confetti({
-            particleCount: 60,
-            angle: 120,
-            spread: 55,
-            origin: { x: 1, y: 0.6 },
-          });
-        })
-        .catch(() => {});
-    }
-  }, []);
-
+function NativeConfetti() {
+  const { width, height } = useWindowDimensions();
   return (
-    <View className="absolute inset-0 z-50 overflow-hidden" style={{ pointerEvents: 'none' }}>
-      {Array.from({ length: PARTICLE_COUNT }).map((_, i) => (
-        <Particle key={i} index={i} />
+    <View aria-hidden pointerEvents="none" className="absolute inset-0 z-50 overflow-hidden">
+      {Array.from({ length: 50 }, (_, index) => (
+        <Particle key={index} index={index} width={width} height={height} />
       ))}
     </View>
   );
-};
+}
+
+function WebConfetti() {
+  useEffect(() => {
+    let cancelled = false;
+    let reset: (() => void) | undefined;
+    void import('canvas-confetti')
+      .then(({ default: fire }) => {
+        if (cancelled) return;
+        reset = () => fire.reset();
+        for (const x of [0, 1]) {
+          void fire({
+            particleCount: 60,
+            angle: x === 0 ? 60 : 120,
+            spread: 55,
+            origin: { x, y: 0.6 },
+            colors,
+            disableForReducedMotion: true,
+          });
+        }
+      })
+      .catch(() => {
+        // The results remain usable if the optional canvas effect cannot load.
+      });
+    return () => {
+      cancelled = true;
+      reset?.();
+    };
+  }, []);
+  return null;
+}
+
+export function ConfettiCelebration() {
+  const reduced = useReducedMotion();
+  if (reduced) return null;
+  return Platform.OS === 'web' ? <WebConfetti /> : <NativeConfetti />;
+}
