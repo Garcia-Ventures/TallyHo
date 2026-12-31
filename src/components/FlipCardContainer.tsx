@@ -1,6 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, {
+  cancelAnimation,
+  useReducedMotion,
+  Easing,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 interface FlipCardContainerProps {
   isFlipped: boolean;
@@ -13,8 +21,9 @@ export const FlipCardContainer: React.FC<FlipCardContainerProps> = ({
   isFlipped,
   frontComponent,
   backComponent,
-  duration = 500,
+  duration = 350,
 }) => {
+  const reduced = useReducedMotion();
   const [backMounted, setBackMounted] = useState(isFlipped);
   const flipProgress = useSharedValue(isFlipped ? 1 : 0);
 
@@ -25,11 +34,16 @@ export const FlipCardContainer: React.FC<FlipCardContainerProps> = ({
   }, [isFlipped]);
 
   useEffect(() => {
-    flipProgress.value = withTiming(isFlipped ? 1 : 0, {
-      duration,
-      easing: Easing.inOut(Easing.cubic),
-    });
-  }, [isFlipped, duration, flipProgress]);
+    if (reduced) {
+      flipProgress.value = isFlipped ? 1 : 0;
+    } else {
+      flipProgress.value = withTiming(isFlipped ? 1 : 0, {
+        duration,
+        easing: Easing.inOut(Easing.cubic),
+      });
+    }
+    return () => cancelAnimation(flipProgress);
+  }, [isFlipped, duration, flipProgress, reduced]);
 
   const frontAnimatedStyle = useAnimatedStyle(() => {
     const rotateY = `${interpolate(flipProgress.value, [0, 1], [0, 180])}deg`;
@@ -54,7 +68,9 @@ export const FlipCardContainer: React.FC<FlipCardContainerProps> = ({
       {/* Front Face (Scoreboard Dashboard) */}
       <Animated.View
         className="bg-background absolute top-0 right-0 bottom-0 left-0 flex-1"
-        style={[frontAnimatedStyle]}
+        aria-hidden={isFlipped}
+        importantForAccessibility={isFlipped ? 'no-hide-descendants' : 'auto'}
+        style={reduced ? { display: isFlipped ? 'none' : 'flex' } : frontAnimatedStyle}
         pointerEvents={isFlipped ? 'none' : 'auto'}
       >
         {frontComponent}
@@ -63,10 +79,12 @@ export const FlipCardContainer: React.FC<FlipCardContainerProps> = ({
       {/* Back Face (Play Mode Sheet) */}
       <Animated.View
         className="bg-background absolute top-0 right-0 bottom-0 left-0 flex-1"
-        style={[backAnimatedStyle]}
+        aria-hidden={!isFlipped}
+        importantForAccessibility={!isFlipped ? 'no-hide-descendants' : 'auto'}
+        style={reduced ? { display: !isFlipped ? 'none' : 'flex' } : backAnimatedStyle}
         pointerEvents={!isFlipped ? 'none' : 'auto'}
       >
-        {backMounted ? backComponent : null}
+        {isFlipped || backMounted ? backComponent : null}
       </Animated.View>
     </View>
   );
