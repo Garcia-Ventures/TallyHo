@@ -4,10 +4,9 @@ import { ThemeProvider } from '@gv-tech/ui-native';
 import * as Sentry from '@sentry/react-native';
 import { Stack } from 'expo-router';
 import { useEffect } from 'react';
-import { AppState, Image, Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
-import logoHorizontalDark from '../assets/logo-horizontal-dark.png';
-import logoHorizontal from '../assets/logo-horizontal.png';
+import { BrandLogo } from '../src/components/brand/BrandLogo';
 import { CustomHeader, type CustomHeaderProps } from '../src/components/CustomHeader';
 import { ErrorBoundary } from '../src/components/ErrorBoundary';
 import { HeaderBackButton } from '../src/components/HeaderBackButton';
@@ -41,15 +40,7 @@ function WebHeader(props: CustomHeaderProps) {
 }
 
 function AppLogoTitle() {
-  const { isDark } = useTallyHoTheme();
-  return (
-    <Image
-      source={isDark ? logoHorizontalDark : logoHorizontal}
-      style={{ width: 140, height: 40 }}
-      resizeMode="contain"
-      accessibilityLabel="TallyHo Logo"
-    />
-  );
+  return <BrandLogo />;
 }
 
 function ThemedHeaderCloseButton() {

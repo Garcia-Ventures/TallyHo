@@ -1,10 +1,9 @@
 import React from 'react';
 import type { ColorValue, StyleProp, ViewStyle } from 'react-native';
-import { Image, Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 
-import logoHorizontalDark from '../../assets/logo-horizontal-dark.png';
-import logoHorizontal from '../../assets/logo-horizontal.png';
 import { useTallyHoTheme } from '../hooks/useTallyHoTheme';
+import { BrandLogo } from './brand/BrandLogo';
 
 export interface CustomHeaderProps {
   options: {
@@ -24,13 +23,11 @@ export interface CustomHeaderProps {
 }
 
 export function CustomHeader({ options, route, back }: CustomHeaderProps) {
-  const { isDark, card } = useTallyHoTheme();
+  const { card } = useTallyHoTheme();
 
   if (Platform.OS !== 'web') {
     return null;
   }
-
-  const logoSource = isDark ? logoHorizontalDark : logoHorizontal;
 
   const isHome = route.name === 'index';
   const title = options.title || route.name;
@@ -47,12 +44,7 @@ export function CustomHeader({ options, route, back }: CustomHeaderProps) {
 
         {isHome ? (
           <View className="items-center justify-center">
-            <Image
-              source={logoSource}
-              style={{ width: 165, height: 48 }}
-              resizeMode="contain"
-              accessibilityLabel="TallyHo Logo"
-            />
+            <BrandLogo width={165} height={48} />
           </View>
         ) : (
           <Text className="text-foreground text-center text-base font-black" style={{ color: options.headerTintColor }}>
