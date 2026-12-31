@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, View } from 'react-native';
 
 import { PALETTE } from '../constants/colors';
+import { useTallyHoTheme } from '../hooks/useTallyHoTheme';
 import { trackEvent } from '../services/analytics';
 import { nativeSound } from '../services/audio';
 import { restoreAdFreePurchases } from '../services/purchases';
@@ -18,6 +19,7 @@ interface RestorePurchaseModalProps {
 }
 
 export function RestorePurchaseModal({ isOpen, onClose, onSuccess }: RestorePurchaseModalProps) {
+  const { card, ink, rule, marker, markerInk } = useTallyHoTheme();
   const { purchaseRemoveAds } = useSettingsStore();
   const [email, setEmail] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
@@ -71,14 +73,17 @@ export function RestorePurchaseModal({ isOpen, onClose, onSuccess }: RestorePurc
   return (
     <Modal visible={isOpen} animationType="fade" transparent onRequestClose={handleModalClose}>
       <View className="flex-1 items-center justify-center bg-black/75 p-4">
-        <View className="border-border bg-card w-full max-w-md gap-4 rounded-3xl border p-6 shadow-2xl">
+        <View
+          style={{ backgroundColor: card, borderColor: rule }}
+          className="border-border bg-card w-full max-w-md gap-4 rounded-3xl border p-4 shadow-sm"
+        >
           {/* Header */}
           <View className="flex-row items-center justify-between">
-            <View className="flex-row items-center gap-3">
-              <View className="bg-chip-mustard/20 h-10 w-10 items-center justify-center rounded-2xl">
-                <Mail size={20} color={PALETTE.chip.mustard} />
+            <View className="min-w-0 flex-1 flex-row items-center gap-3 pr-2">
+              <View style={{ backgroundColor: marker }} className="h-10 w-10 items-center justify-center rounded-2xl">
+                <Mail size={20} color={markerInk} />
               </View>
-              <View>
+              <View className="min-w-0 flex-1">
                 <Text className="text-foreground text-base font-black">Restore Pro Access</Text>
                 <Text className="text-muted-foreground text-xs font-semibold">Enter Billing Email</Text>
               </View>
@@ -87,9 +92,11 @@ export function RestorePurchaseModal({ isOpen, onClose, onSuccess }: RestorePurc
             <Pressable
               onPress={handleModalClose}
               hitSlop={8}
-              className="border-border bg-popover h-8 w-8 items-center justify-center rounded-full border"
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+              className="border-border bg-popover h-11 w-11 items-center justify-center rounded-full border"
             >
-              <X size={16} color={PALETTE.ink.muted} />
+              <X size={16} color={ink} />
             </Pressable>
           </View>
 
@@ -124,7 +131,7 @@ export function RestorePurchaseModal({ isOpen, onClose, onSuccess }: RestorePurc
               autoCorrect={false}
               returnKeyType="done"
               onSubmitEditing={handleDirectEmailRestore}
-              className="bg-background border-border text-foreground h-11 text-xs"
+              className="bg-background border-border text-foreground h-auto min-h-12 text-base shadow-none"
             />
           </View>
 

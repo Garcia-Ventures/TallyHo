@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, Input, Text } from '@gv-tech/ui-native';
+import { Button, Card, CardContent, Input, Text } from '@gv-tech/ui-native';
 import {
   AlertCircle,
   Check,
@@ -16,6 +16,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 
 import { PALETTE } from '../constants/colors';
+import { useTallyHoTheme } from '../hooks/useTallyHoTheme';
 import { trackEvent } from '../services/analytics';
 import { nativeSound } from '../services/audio';
 import {
@@ -42,7 +43,6 @@ interface PlanOption {
   price: string;
   subtext: string;
   badge: string;
-  badgeColor: string;
   highlighted?: boolean;
 }
 
@@ -54,7 +54,6 @@ const DEFAULT_PLAN_OPTIONS: PlanOption[] = [
     price: '$4.99',
     subtext: 'Pay once, keep forever',
     badge: 'BEST VALUE',
-    badgeColor: 'bg-chip-mustard text-black',
     highlighted: true,
   },
   {
@@ -63,7 +62,6 @@ const DEFAULT_PLAN_OPTIONS: PlanOption[] = [
     price: '$2.99 / year',
     subtext: '$0.25/mo • Billed annually',
     badge: 'SAVE 75%',
-    badgeColor: 'bg-chip-sage/20 text-chip-sage',
   },
   {
     id: 'monthly',
@@ -71,7 +69,6 @@ const DEFAULT_PLAN_OPTIONS: PlanOption[] = [
     price: '$0.99 / month',
     subtext: 'Flexible • Cancel anytime',
     badge: 'FLEXIBLE',
-    badgeColor: 'bg-chip-navy/20 text-chip-navy',
   },
 ];
 
@@ -81,6 +78,7 @@ const handlePresentCustomerCenter = async () => {
 };
 
 export function RemoveAdsModal({ isOpen, onClose }: RemoveAdsModalProps) {
+  const { card, ink, marginInk, rule, marker, markerInk } = useTallyHoTheme();
   const { settings, purchaseRemoveAds, resetAdFreeStatus } = useSettingsStore();
   const [selectedTier, setSelectedTier] = useState<PlanTier>('lifetime');
   const [isProcessing, setIsProcessing] = useState(false);
@@ -239,14 +237,17 @@ export function RemoveAdsModal({ isOpen, onClose }: RemoveAdsModalProps) {
   return (
     <Modal visible={isOpen} animationType="slide" transparent onRequestClose={onClose}>
       <View className="flex-1 items-center justify-end bg-black/65 sm:justify-center sm:p-4">
-        <View className="border-border bg-card max-h-[90%] w-full max-w-lg rounded-t-3xl border-t p-6 shadow-2xl sm:rounded-3xl sm:border">
+        <View
+          style={{ backgroundColor: card, borderColor: rule }}
+          className="border-border bg-card max-h-[90%] w-full max-w-lg rounded-t-3xl border-t p-4 shadow-sm sm:rounded-3xl sm:border"
+        >
           {/* Header */}
           <View className="mb-4 flex-row items-center justify-between">
-            <View className="flex-row items-center gap-3">
-              <View className="bg-chip-mustard/20 h-11 w-11 items-center justify-center rounded-2xl">
-                <Crown size={24} color={PALETTE.chip.mustard} />
+            <View className="min-w-0 flex-1 flex-row items-center gap-3 pr-2">
+              <View style={{ backgroundColor: marker }} className="h-11 w-11 items-center justify-center rounded-2xl">
+                <Crown size={24} color={markerInk} />
               </View>
-              <View>
+              <View className="min-w-0 flex-1">
                 <Text className="text-foreground text-xl font-black">TallyHo Pro</Text>
                 <Text className="text-muted-foreground text-xs font-semibold">Ad-Free & Unlimited Game Tools</Text>
               </View>
@@ -257,9 +258,11 @@ export function RemoveAdsModal({ isOpen, onClose }: RemoveAdsModalProps) {
                 trackEvent('paywall_dismissed', { isPro: settings.isAdFree });
                 onClose();
               }}
-              className="border-border bg-popover h-9 w-9 items-center justify-center rounded-full border"
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+              className="border-border bg-popover h-11 w-11 items-center justify-center rounded-full border"
             >
-              <X size={18} color={PALETTE.ink.muted} />
+              <X size={18} color={ink} />
             </Pressable>
           </View>
 
@@ -288,35 +291,39 @@ export function RemoveAdsModal({ isOpen, onClose }: RemoveAdsModalProps) {
                   {plans.map((plan) => {
                     const isSelected = selectedTier === plan.id;
                     return (
-                      <Pressable key={plan.id} onPress={() => handleSelectTier(plan.id)}>
-                        <Card
-                          className={`rounded-2xl border p-4 transition-all ${
-                            isSelected ? 'border-chip-mustard bg-chip-mustard/15 shadow-sm' : 'border-border bg-popover'
-                          }`}
+                      <Pressable
+                        key={plan.id}
+                        accessibilityRole="radio"
+                        accessibilityState={{ checked: isSelected }}
+                        onPress={() => handleSelectTier(plan.id)}
+                        className="gap-2 rounded-xl border-2 p-3 active:opacity-80"
+                        style={{ borderColor: isSelected ? marginInk : rule, backgroundColor: card }}
+                      >
+                        <View className="flex-row flex-wrap items-center justify-between gap-2">
+                          <Text className="text-base font-black" style={{ color: ink }}>
+                            {plan.title}
+                          </Text>
+                          <View
+                            className="flex-row items-center gap-1 rounded px-2 py-1"
+                            style={{ backgroundColor: isSelected ? marker : card }}
+                          >
+                            {isSelected && <Check size={16} color={markerInk} strokeWidth={3} />}
+                            <Text className="text-xs font-bold" style={{ color: isSelected ? markerInk : marginInk }}>
+                              {plan.badge}
+                            </Text>
+                          </View>
+                        </View>
+                        <View
+                          className="flex-row flex-wrap items-center justify-between gap-2 border-t pt-2"
+                          style={{ borderColor: rule }}
                         >
-                          <CardContent className="flex-row items-center justify-between p-0">
-                            <View className="flex-1 gap-1">
-                              <View className="flex-row items-center gap-2">
-                                <Text className="text-foreground text-base font-black">{plan.title}</Text>
-                                <Badge className={`px-2 py-0.5 ${plan.badgeColor}`}>
-                                  <Text className="text-[9px] font-black">{plan.badge}</Text>
-                                </Badge>
-                              </View>
-                              <Text className="text-muted-foreground text-xs font-medium">{plan.subtext}</Text>
-                            </View>
-
-                            <View className="items-end gap-1 pl-2">
-                              <Text className="text-foreground text-base font-black">{plan.price}</Text>
-                              <View
-                                className={`h-5 w-5 items-center justify-center rounded-full border ${
-                                  isSelected ? 'border-chip-mustard bg-chip-mustard' : 'border-border bg-transparent'
-                                }`}
-                              >
-                                {isSelected && <Check size={12} color="#000" strokeWidth={3} />}
-                              </View>
-                            </View>
-                          </CardContent>
-                        </Card>
+                          <Text className="text-xs" style={{ color: ink }}>
+                            {plan.subtext}
+                          </Text>
+                          <Text className="text-base font-black" style={{ color: ink, fontVariant: ['tabular-nums'] }}>
+                            {plan.price}
+                          </Text>
+                        </View>
                       </Pressable>
                     );
                   })}
@@ -325,7 +332,7 @@ export function RemoveAdsModal({ isOpen, onClose }: RemoveAdsModalProps) {
                 {/* Feature Highlights */}
                 <View className="gap-2.5 pt-1">
                   <View className="border-border bg-popover flex-row items-start gap-3 rounded-xl border p-3.5">
-                    <ShieldCheck size={20} color={PALETTE.chip.sage} className="mt-0.5" />
+                    <ShieldCheck size={20} color={marginInk} className="mt-0.5" />
                     <View className="flex-1">
                       <Text className="text-foreground text-xs font-black">100% Ad-Free & Private</Text>
                       <Text className="text-muted-foreground text-xs font-medium">
@@ -335,7 +342,7 @@ export function RemoveAdsModal({ isOpen, onClose }: RemoveAdsModalProps) {
                   </View>
 
                   <View className="border-border bg-popover flex-row items-start gap-3 rounded-xl border p-3.5">
-                    <Zap size={20} color={PALETTE.chip.mustard} className="mt-0.5" />
+                    <Zap size={20} color={marginInk} className="mt-0.5" />
                     <View className="flex-1">
                       <Text className="text-foreground text-xs font-black">Priority Rulebooks & Presets</Text>
                       <Text className="text-muted-foreground text-xs font-medium">
@@ -345,7 +352,7 @@ export function RemoveAdsModal({ isOpen, onClose }: RemoveAdsModalProps) {
                   </View>
 
                   <View className="border-border bg-popover flex-row items-start gap-3 rounded-xl border p-3.5">
-                    <Sparkles size={20} color={PALETTE.chip.purple} className="mt-0.5" />
+                    <Sparkles size={20} color={marginInk} className="mt-0.5" />
                     <View className="flex-1">
                       <Text className="text-foreground text-xs font-black">Support Independent Devs</Text>
                       <Text className="text-muted-foreground text-xs font-medium">
@@ -363,7 +370,7 @@ export function RemoveAdsModal({ isOpen, onClose }: RemoveAdsModalProps) {
                 {Platform.OS === 'web' && (
                   <View className="border-border bg-popover/40 gap-1.5 rounded-2xl border p-3">
                     <View className="flex-row items-center gap-1.5">
-                      <Mail size={13} color={PALETTE.chip.mustard} />
+                      <Mail size={13} color={marginInk} />
                       <Text className="text-foreground text-xs font-bold">Billing & Receipt Email *</Text>
                     </View>
                     <Input
@@ -378,7 +385,7 @@ export function RemoveAdsModal({ isOpen, onClose }: RemoveAdsModalProps) {
                       keyboardType="email-address"
                       autoCapitalize="none"
                       autoCorrect={false}
-                      className="bg-background border-border text-foreground h-10 text-xs"
+                      className="bg-background border-border text-foreground h-auto min-h-12 text-base shadow-none"
                     />
                     <Text className="text-muted-foreground text-[10px] leading-tight font-medium">
                       Required for Stripe receipt and cross-device restore across any browser or device.
@@ -398,9 +405,9 @@ export function RemoveAdsModal({ isOpen, onClose }: RemoveAdsModalProps) {
                     void handlePurchase();
                   }}
                   disabled={isProcessing}
-                  className="bg-chip-mustard h-13 flex-row items-center justify-center rounded-xl shadow"
+                  className="bg-chip-mustard h-auto min-h-14 flex-row items-center justify-center rounded-xl shadow"
                 >
-                  <Text className="text-base font-black text-black">
+                  <Text className="text-center text-base font-black text-black">
                     {isProcessing ? 'Processing...' : `Unlock TallyHo Pro (${selectedPlan.price})`}
                   </Text>
                 </Button>
@@ -427,7 +434,7 @@ export function RemoveAdsModal({ isOpen, onClose }: RemoveAdsModalProps) {
                   variant="outline"
                   className="border-border h-12 flex-row items-center justify-center gap-2 rounded-xl bg-transparent"
                 >
-                  <Headphones size={18} color={PALETTE.chip.sage} />
+                  <Headphones size={18} color={marginInk} />
                   <Text className="text-foreground text-xs font-black">Manage Subscription & Billing</Text>
                 </Button>
 

@@ -3,6 +3,7 @@ import { renderToString } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@gv-tech/ui-native', () => ({
+  useTheme: () => ({ resolvedTheme: 'dark' }),
   Button: ({ children, onPress, ...props }: React.ComponentProps<'button'> & { onPress?: () => void }) => (
     <button onClick={onPress} {...props}>
       {children}
@@ -140,6 +141,13 @@ describe('RemoveAdsModal Component', () => {
     expect(html).toContain('Yearly Pro');
     expect(html).toContain('Monthly Pro');
     expect(html).toContain('BEST VALUE');
+  });
+
+  it('updates the purchase action when selecting another plan', () => {
+    const view = render(<RemoveAdsModal isOpen onClose={vi.fn()} />);
+    fireEvent.click(view.getByText('Monthly Pro'));
+    expect(view.getByText(/Unlock TallyHo Pro.*0.99/)).toBeTruthy();
+    view.unmount();
   });
 
   it('renders manage subscription action when user is already adFree', () => {
