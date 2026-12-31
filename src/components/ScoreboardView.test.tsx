@@ -1,7 +1,11 @@
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+const theme = vi.hoisted(() => ({ resolvedTheme: 'light' }));
+vi.mock('react-native-svg', () => ({ default: 'svg', Path: 'path' }));
+
 vi.mock('@gv-tech/ui-native', () => ({
+  useTheme: () => theme,
   Button: ({ children, onPress, ...props }: React.ComponentProps<'button'> & { onPress?: () => void }) => (
     <button onClick={onPress} {...props}>
       {children}
@@ -56,7 +60,8 @@ describe('ScoreboardView Component', () => {
     ],
   };
 
-  it('renders game title, player cards, score statuses, and turn sequence roster', () => {
+  it.each(['light', 'dark'])('renders the highlighted round and scoring controls in %s mode', (mode) => {
+    theme.resolvedTheme = mode;
     const onOpenScoreKeypad = vi.fn();
     const onOpenRoundHistory = vi.fn();
     const onFlipToPlayMode = vi.fn();
@@ -75,6 +80,11 @@ describe('ScoreboardView Component', () => {
     );
 
     expect(html).toContain('Friday Game Night');
+    expect(html).toContain('Round 1');
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain('fill="#FFDA48"');
+    expect(html).toContain('color:#2C302E');
+    expect(html).toContain(mode === 'dark' ? '#232624' : '#F7F4EE');
     expect(html).toContain('Alice');
     expect(html).toContain('Bob');
     expect(html).toContain('pts target');

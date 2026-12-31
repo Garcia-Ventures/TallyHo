@@ -13,6 +13,13 @@ export const PALETTE = {
     light: '#8E9490',
     stamp: '#C84B31',
   },
+  stationery: {
+    marker: '#FFDA48',
+    burgundy: '#78243A',
+    rose: '#F49A98',
+    rule: '#B4CBDC',
+    darkRule: '#526777',
+  },
   chip: {
     mustard: '#E5A93C',
     sage: '#6A9C78',

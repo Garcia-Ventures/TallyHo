@@ -2,9 +2,12 @@ import { Button, Card, CardContent, Text } from '@gv-tech/ui-native';
 import React, { useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { useTallyHoTheme } from '../hooks/useTallyHoTheme';
 import type { GameSession, Player } from '../types/game';
 import { calculatePlayerTotals, getSortedPlayers } from '../utils/scoring';
 import { ScreenContainer } from './ScreenContainer';
+import { MarkerLabel } from './stationery/MarkerLabel';
+import { PaperCard } from './stationery/PaperCard';
 
 interface ScoreboardViewProps {
   game: GameSession;
@@ -23,6 +26,7 @@ export const ScoreboardView: React.FC<ScoreboardViewProps> = ({
   onEndMatch,
   onReorderPlayers,
 }) => {
+  const { ink, rule } = useTallyHoTheme();
   const totals = useMemo(() => calculatePlayerTotals(game), [game]);
   const sortedPlayers = useMemo(() => getSortedPlayers(game, totals), [game, totals]);
   const leaderScore = totals[sortedPlayers[0]?.id] || 0;
@@ -48,51 +52,42 @@ export const ScoreboardView: React.FC<ScoreboardViewProps> = ({
   return (
     <ScreenContainer maxWidth="4xl">
       <View className="gap-4">
-        {/* Match Header Banner */}
-        <Card className="border-border bg-card gap-3 rounded-2xl border p-4 shadow-sm">
-          <CardContent className="gap-3 p-0">
-            <View className="flex-row items-center justify-between">
-              <View className="flex-1 pr-2">
-                <Text className="text-foreground text-xl font-black">{game.name}</Text>
-                <Text className="text-muted-foreground text-xs">
-                  Round {game.rounds.length > 0 ? game.rounds.length : 1} in progress • {game.players.length} Players
-                </Text>
-              </View>
-              <View className="flex-row gap-2">
-                {game.targetScore ? (
-                  <View className="border-border bg-popover rounded-full border px-2.5 py-1">
-                    <Text className="text-foreground text-[10px] font-bold">{game.targetScore} pts target</Text>
-                  </View>
-                ) : null}
-              </View>
-            </View>
+        <PaperCard>
+          <Text className="text-xl font-black" style={{ color: ink }}>
+            {game.name}
+          </Text>
+          <View className="flex-row flex-wrap items-center gap-2 border-b pb-3" style={{ borderColor: rule }}>
+            <MarkerLabel>{`Round ${activeRound.roundNumber}`}</MarkerLabel>
+            <Text className="text-sm" style={{ color: ink }}>
+              {game.players.length} Players{game.targetScore ? ` • ${game.targetScore} pts target` : ''}
+            </Text>
+          </View>
 
-            {/* Hero Actions Bar */}
-            <View className="flex-row items-center gap-2">
-              <Button
-                onPress={onFlipToPlayMode}
-                className="bg-ink-stamp h-11 min-h-[44px] flex-1 flex-row items-center justify-center rounded-xl px-3 py-0 shadow"
-              >
-                <Text className="text-xs leading-none font-black text-white">🎮 Enter Play Mode →</Text>
-              </Button>
+          {/* Hero Actions Bar */}
+          <View className="flex-row flex-wrap items-center gap-2">
+            <Button
+              onPress={onFlipToPlayMode}
+              className="bg-ink-stamp h-11 min-h-[44px] min-w-[155px] flex-1 flex-row items-center justify-center rounded-xl px-3 py-0 shadow"
+            >
+              <Text className="text-xs leading-none font-black text-white">🎮 Enter Play Mode →</Text>
+            </Button>
 
-              <Button
-                onPress={onOpenRoundHistory}
-                variant="outline"
-                className="border-border bg-popover h-11 min-h-[44px] shrink-0 flex-row items-center justify-center rounded-xl px-3.5 py-0"
-              >
-                <Text className="text-foreground text-xs leading-none font-bold">📜 Log ({loggedRoundCount})</Text>
-              </Button>
+            <Button
+              onPress={onOpenRoundHistory}
+              variant="outline"
+              className="border-border bg-popover h-11 min-h-[44px] shrink-0 flex-row items-center justify-center rounded-xl px-3.5 py-0"
+            >
+              <Text className="text-foreground text-xs leading-none font-bold">📜 Log ({loggedRoundCount})</Text>
+            </Button>
 
-              <Button
-                onPress={onEndMatch}
-                className="bg-primary h-11 min-h-[44px] shrink-0 flex-row items-center justify-center rounded-xl px-3.5 py-0"
-              >
-                <Text className="text-primary-foreground text-xs leading-none font-bold">🏆 End</Text>
-              </Button>
-            </View>
-          </CardContent>
-        </Card>
+            <Button
+              onPress={onEndMatch}
+              className="bg-primary h-11 min-h-[44px] shrink-0 flex-row items-center justify-center rounded-xl px-3.5 py-0"
+            >
+              <Text className="text-primary-foreground text-xs leading-none font-bold">🏆 End</Text>
+            </Button>
+          </View>
+        </PaperCard>
 
         {/* Leaderboard Player Cards Grid */}
         <View className="flex-row flex-wrap gap-2.5">
