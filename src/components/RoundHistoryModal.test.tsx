@@ -1,7 +1,13 @@
+import { fireEvent, render } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+vi.mock('../services/audio', () => ({
+  nativeSound: { playKeypadTap: vi.fn(), playRoundSubmit: vi.fn(), playUndo: vi.fn() },
+}));
+vi.mock('react-native-svg', () => ({ default: 'svg', Path: 'path' }));
 vi.mock('@gv-tech/ui-native', () => ({
+  useTheme: () => ({ resolvedTheme: 'dark' }),
   Button: ({ children, onPress, ...props }: React.ComponentProps<'button'> & { onPress?: () => void }) => (
     <button onClick={onPress} {...props}>
       {children}
@@ -10,7 +16,15 @@ vi.mock('@gv-tech/ui-native', () => ({
   Card: ({ children, ...props }: React.ComponentProps<'div'>) => <div {...props}>{children}</div>,
   CardContent: ({ children, ...props }: React.ComponentProps<'div'>) => <div {...props}>{children}</div>,
   Text: ({ children, ...props }: React.ComponentProps<'span'>) => <span {...props}>{children}</span>,
-  Input: ({ ...props }: React.ComponentProps<'input'>) => <input {...props} />,
+  Input: ({
+    accessibilityLabel,
+    value,
+    onChangeText,
+  }: {
+    accessibilityLabel: string;
+    value: string;
+    onChangeText: (value: string) => void;
+  }) => <input aria-label={accessibilityLabel} value={value} onChange={(event) => onChangeText(event.target.value)} />,
 }));
 
 vi.mock('react-native', () => ({
@@ -52,6 +66,23 @@ describe('RoundHistoryModal Component', () => {
       },
     ],
   };
+
+  it('saves a correction without changing the other score', () => {
+    const update = vi.fn();
+    const view = render(<RoundHistoryModal game={mockGame} onClose={vi.fn()} onUpdateRounds={update} />);
+    fireEvent.click(view.getByText(/Edit/));
+    fireEvent.change(view.getByLabelText('Round 1 score for Alice'), { target: { value: '45' } });
+    fireEvent.click(view.getByText(/Save/));
+    expect(update).toHaveBeenCalledWith([
+      {
+        ...mockGame.rounds[0],
+        scores: {
+          p1: { playerId: 'p1', points: 45 },
+          p2: { playerId: 'p2', points: 20 },
+        },
+      },
+    ]);
+  });
 
   it('renders round list and player scores', () => {
     const html = renderToString(<RoundHistoryModal onClose={vi.fn()} game={mockGame} onUpdateRounds={vi.fn()} />);

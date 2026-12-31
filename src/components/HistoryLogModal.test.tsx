@@ -1,7 +1,10 @@
+import { fireEvent, render } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+vi.mock('react-native-svg', () => ({ default: 'svg', Path: 'path' }));
 vi.mock('@gv-tech/ui-native', () => ({
+  useTheme: () => ({ resolvedTheme: 'dark' }),
   Button: ({ children, onPress, ...props }: React.ComponentProps<'button'> & { onPress?: () => void }) => (
     <button onClick={onPress} {...props}>
       {children}
@@ -52,10 +55,11 @@ describe('HistoryLogModal Component', () => {
       },
     ];
 
-    const html = renderToString(<HistoryLogModal history={mockHistory} onClearHistory={vi.fn()} />);
-
-    expect(html).toContain('Grand Final Match');
-    expect(html).toContain('Champion Alice');
-    expect(html).toContain('Clear All History');
+    const clear = vi.fn();
+    const view = render(<HistoryLogModal history={mockHistory} onClearHistory={clear} />);
+    expect(view.getByText('Grand Final Match')).toBeTruthy();
+    expect(view.getByText('Champion Alice (150 pts)')).toBeTruthy();
+    fireEvent.click(view.getByText('Clear All History'));
+    expect(clear).toHaveBeenCalledTimes(1);
   });
 });

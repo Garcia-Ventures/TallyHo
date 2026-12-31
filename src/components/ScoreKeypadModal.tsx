@@ -1,10 +1,13 @@
-import { Button, Card, CardContent, Text } from '@gv-tech/ui-native';
+import { Text } from '@gv-tech/ui-native';
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
+import { useTallyHoTheme } from '../hooks/useTallyHoTheme';
 import { nativeSound } from '../services/audio';
 import type { Player, RoundScore } from '../types/game';
 import { applyKeypadDigit, ScoreKeypadGrid } from './ScoreKeypadGrid';
+import { MarkerButton } from './stationery/MarkerButton';
+import { PaperCard } from './stationery/PaperCard';
 
 interface ScoreKeypadModalProps {
   player: Player;
@@ -49,45 +52,49 @@ export const ScoreKeypadModal: React.FC<ScoreKeypadModalProps> = ({ player, onSu
     });
   };
 
-  const content = (
-    <View className="bg-background flex-1 items-center justify-between p-5">
-      <View className="w-full max-w-sm flex-1 justify-between gap-4">
-        {/* Header */}
-        <View className="border-border flex-row items-center justify-between border-b pb-3">
-          <View className="flex-row items-center gap-2.5">
+  const { ink, paper, marginInk, rule } = useTallyHoTheme();
+  return (
+    <ScrollView
+      className="flex-1"
+      style={{ backgroundColor: paper }}
+      contentContainerStyle={{ padding: 16, flexGrow: 1, alignItems: 'center' }}
+    >
+      <View className="w-full max-w-sm grow justify-between gap-4">
+        <PaperCard>
+          <View className="flex-row items-center gap-3 border-b pb-3" style={{ borderColor: rule }}>
             <View
-              className="h-9 w-9 items-center justify-center rounded-full"
-              style={{ backgroundColor: player.color }}
+              className="h-10 w-10 items-center justify-center rounded-full border-2"
+              style={{ borderColor: player.color, backgroundColor: paper }}
             >
-              <Text className="text-sm font-black text-white">{player.initials}</Text>
+              <Text className="text-sm font-bold" style={{ color: ink }}>
+                {player.initials}
+              </Text>
             </View>
-            <View>
-              <Text className="text-muted-foreground text-xs">Entering score for</Text>
-              <Text className="text-foreground text-base font-black">{player.name}</Text>
+            <View className="min-w-0 flex-1">
+              <Text className="text-xs" style={{ color: marginInk }}>
+                Entering score for
+              </Text>
+              <Text className="text-lg font-black" style={{ color: ink }}>
+                {player.name}
+              </Text>
             </View>
           </View>
-        </View>
-
-        {/* Number Display */}
-        <Card className="border-border bg-card items-center justify-center rounded-2xl border px-4 py-6 shadow-inner">
-          <CardContent className="items-center justify-center p-0">
-            <Text className="text-muted-foreground mb-1 text-xs font-bold">SCORE</Text>
-            <Text className="text-foreground text-5xl font-black">{pointsStr || '0'}</Text>
-          </CardContent>
-        </Card>
-
+          <Text className="text-center text-xs font-bold tracking-widest" style={{ color: marginInk }}>
+            SCORE
+          </Text>
+          <Text
+            accessibilityLiveRegion="polite"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            className="text-center text-5xl font-black"
+            style={{ color: ink, fontVariant: ['tabular-nums'] }}
+          >
+            {pointsStr || '0'}
+          </Text>
+        </PaperCard>
         <ScoreKeypadGrid onKey={handleKeyPress} />
-
-        {/* Submit Action */}
-        <Button
-          onPress={handleSubmit}
-          className="bg-ink-stamp mt-2 h-14 items-center justify-center rounded-2xl py-0 shadow"
-        >
-          <Text className="text-base leading-none font-black text-white">Save Round Score</Text>
-        </Button>
+        <MarkerButton onPress={handleSubmit}>Save Round Score</MarkerButton>
       </View>
-    </View>
+    </ScrollView>
   );
-
-  return content;
 };

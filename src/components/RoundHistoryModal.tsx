@@ -1,10 +1,13 @@
-import { Button, Card, CardContent, Input, Text } from '@gv-tech/ui-native';
+import { Button, Input, Text } from '@gv-tech/ui-native';
 import React, { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { useTallyHoTheme } from '../hooks/useTallyHoTheme';
 import { nativeSound } from '../services/audio';
 import type { GameSession, Round } from '../types/game';
 import { ScreenContainer } from './ScreenContainer';
+import { MarkerLabel } from './stationery/MarkerLabel';
+import { PaperCard } from './stationery/PaperCard';
 
 interface RoundHistoryModalProps {
   game: GameSession;
@@ -13,6 +16,7 @@ interface RoundHistoryModalProps {
 }
 
 export const RoundHistoryModal: React.FC<RoundHistoryModalProps> = ({ game, onClose, onUpdateRounds }) => {
+  const { ink, marginInk, rule } = useTallyHoTheme();
   const [editingRoundIndex, setEditingRoundIndex] = useState<number | null>(null);
   const [editScoreMap, setEditScoreMap] = useState<Record<string, string>>({});
 
@@ -54,93 +58,102 @@ export const RoundHistoryModal: React.FC<RoundHistoryModalProps> = ({ game, onCl
     onUpdateRounds(renumbered);
   };
 
-  const content = (
+  return (
     <ScreenContainer scrollable={false} className="w-full flex-1">
       <View className="w-full flex-1 justify-between gap-4">
         {/* Content Sheet */}
         <ScrollView
+          keyboardShouldPersistTaps="handled"
           className="flex-1"
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ gap: 12, paddingBottom: 16 }}
         >
           {game.rounds.length === 0 ? (
-            <Card className="border-border bg-card items-center justify-center p-8">
-              <CardContent className="items-center justify-center gap-2 p-0">
-                <Text className="text-3xl">📋</Text>
-                <Text className="text-muted-foreground text-sm font-bold">
-                  No rounds recorded yet. Log your first round on the score pad!
-                </Text>
-              </CardContent>
-            </Card>
+            <PaperCard>
+              <Text className="text-sm font-bold" style={{ color: ink }}>
+                No rounds recorded yet. Log your first round on the score pad!
+              </Text>
+            </PaperCard>
           ) : (
             game.rounds.map((round, idx) => {
               const isEditing = editingRoundIndex === idx;
 
               return (
-                <Card key={round.roundNumber} className="border-border bg-card p-4">
-                  <CardContent className="space-y-3 p-0">
-                    <View className="border-border flex-row items-center justify-between border-b pb-2">
-                      <Text className="text-foreground text-xs font-black uppercase">Round {round.roundNumber}</Text>
-
-                      <View className="flex-row items-center gap-2">
-                        {isEditing ? (
-                          <Button
-                            onPress={() => handleSaveEdit(idx)}
-                            className="bg-chip-sage h-8 min-h-8 flex-row items-center justify-center rounded-lg px-3 py-0"
-                          >
-                            <Text className="text-xs leading-none font-bold text-white">✓ Save</Text>
-                          </Button>
-                        ) : (
-                          <Button
-                            onPress={() => handleStartEdit(idx, round)}
-                            variant="ghost"
-                            className="h-8 min-h-8 flex-row items-center justify-center rounded-lg px-2.5 py-0"
-                          >
-                            <Text className="text-muted-foreground text-xs leading-none font-bold">✏️ Edit</Text>
-                          </Button>
-                        )}
-
+                <PaperCard key={round.roundNumber}>
+                  <View className="flex-row flex-wrap items-center justify-between gap-2">
+                    <MarkerLabel>{`Round ${round.roundNumber}`}</MarkerLabel>
+                    <View className="flex-row items-center gap-2">
+                      {isEditing ? (
                         <Button
-                          onPress={() => handleDeleteRound(idx)}
-                          variant="ghost"
-                          className="h-8 min-h-8 flex-row items-center justify-center rounded-lg px-2 py-0"
+                          onPress={() => handleSaveEdit(idx)}
+                          className="h-11 min-h-11 flex-row items-center justify-center rounded-lg px-3 py-0"
                         >
-                          <Text className="text-ink-stamp text-xs leading-none font-bold">🗑️</Text>
+                          <Text className="text-primary-foreground text-sm font-bold">✓ Save</Text>
                         </Button>
-                      </View>
+                      ) : (
+                        <Button
+                          onPress={() => handleStartEdit(idx, round)}
+                          variant="ghost"
+                          className="h-11 min-w-11 flex-row items-center justify-center rounded-lg px-2.5 py-0"
+                        >
+                          <Text className="text-muted-foreground text-xs leading-none font-bold">✏️ Edit</Text>
+                        </Button>
+                      )}
+
+                      <Button
+                        accessibilityLabel={`Delete round ${round.roundNumber}`}
+                        onPress={() => handleDeleteRound(idx)}
+                        variant="ghost"
+                        className="h-11 min-w-11 flex-row items-center justify-center rounded-lg px-2 py-0"
+                      >
+                        <Text className="text-ink-stamp text-xs leading-none font-bold">🗑️</Text>
+                      </Button>
                     </View>
+                  </View>
 
-                    {/* Player Scores Grid */}
-                    <View className="flex-row flex-wrap gap-3">
-                      {game.players.map((p) => {
-                        const score = round.scores[p.id];
-                        const pts = score?.points || 0;
+                  {/* Player Scores Grid */}
+                  <View className="gap-1">
+                    {game.players.map((p) => {
+                      const score = round.scores[p.id];
+                      const pts = score?.points || 0;
 
-                        return (
-                          <View key={p.id} className="w-[calc(50%-6px)] space-y-1 sm:w-[calc(25%-9px)]">
-                            <Text className="text-muted-foreground truncate text-[11px] font-extrabold">{p.name}</Text>
+                      return (
+                        <View
+                          key={p.id}
+                          className="min-h-11 flex-row items-center justify-between gap-3 border-t pt-1"
+                          style={{ borderColor: rule }}
+                        >
+                          <Text className="min-w-0 flex-1 text-sm font-bold" style={{ color: ink }}>
+                            {p.name}
+                          </Text>
 
-                            {isEditing ? (
-                              <Input
-                                keyboardType="numeric"
-                                value={editScoreMap[p.id] ?? String(pts)}
-                                onChangeText={(val: string) =>
-                                  setEditScoreMap({
-                                    ...editScoreMap,
-                                    [p.id]: val,
-                                  })
-                                }
-                                className="border-border bg-popover text-foreground h-9 rounded-lg px-2 py-1 text-sm font-black"
-                              />
-                            ) : (
-                              <Text className="text-foreground text-base font-black">{pts}</Text>
-                            )}
-                          </View>
-                        );
-                      })}
-                    </View>
-                  </CardContent>
-                </Card>
+                          {isEditing ? (
+                            <Input
+                              accessibilityLabel={`Round ${round.roundNumber} score for ${p.name}`}
+                              keyboardType="numeric"
+                              value={editScoreMap[p.id] ?? String(pts)}
+                              onChangeText={(val: string) =>
+                                setEditScoreMap({
+                                  ...editScoreMap,
+                                  [p.id]: val,
+                                })
+                              }
+                              className="h-auto min-h-11 w-24 rounded-lg px-2 text-right text-base font-bold shadow-none"
+                              style={{ color: ink, borderColor: marginInk, fontVariant: ['tabular-nums'] }}
+                            />
+                          ) : (
+                            <Text
+                              className="max-w-[55%] text-lg font-black"
+                              style={{ color: ink, fontVariant: ['tabular-nums'] }}
+                            >
+                              {pts}
+                            </Text>
+                          )}
+                        </View>
+                      );
+                    })}
+                  </View>
+                </PaperCard>
               );
             })
           )}
@@ -161,6 +174,4 @@ export const RoundHistoryModal: React.FC<RoundHistoryModalProps> = ({ game, onCl
       </View>
     </ScreenContainer>
   );
-
-  return content;
 };
