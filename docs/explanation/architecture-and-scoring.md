@@ -27,8 +27,8 @@ TallyHo abstracts board, card, and dice games into two scoring models. Presets c
 flowchart TD
     ModelSelector{"Select Scoring Model"}
 
-    ModelSelector -->|"Race to Target (High)"| HighModel["Winner: Highest total once anyone reaches Target X\ne.g., Rummy 500, Qwirkle, Pass the Pigs"]
-    ModelSelector -->|"Race to Target (Low)"| LowModel["Winner: Lowest total once anyone hits Target X\ne.g., Uno, Hearts"]
+    ModelSelector -->|"Race to Target (High)"| HighModel["Winner: Highest total once anyone reaches Target X\ne.g., Uno, Rummy 500, Qwirkle, Pass the Pigs"]
+    ModelSelector -->|"Race to Target (Low)"| LowModel["Winner: Lowest total once anyone hits Target X\ne.g., Hearts"]
 ```
 
 ### Model 1: Race to Target (High Score)

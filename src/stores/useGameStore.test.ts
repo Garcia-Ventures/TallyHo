@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { storage } from '../services/storage';
+import { GAME_PRESETS } from '../types/game';
+import { calculatePlayerTotals } from '../utils/scoring';
 import { useGameStore } from './useGameStore';
 
 describe('useGameStore', () => {
@@ -13,11 +15,52 @@ describe('useGameStore', () => {
     });
   });
 
+  const uno = GAME_PRESETS.find((preset) => preset.id === 'uno')!;
+  const setup = {
+    name: uno.name,
+    presetId: uno.id,
+    scoringMode: uno.scoringMode,
+    roundScoringType: uno.roundScoringType,
+    targetScore: uno.defaultTargetScore,
+    players: [
+      { id: 'a', name: 'Alice', initials: 'A', color: '#E5A93C' },
+      { id: 'b', name: 'Bob', initials: 'B', color: '#6A9C78' },
+    ],
+  };
+
+  it.each([
+    [499, 1],
+    [480, 55],
+  ])('awards Uno to Bob after %i plus %i points', (first, last) => {
+    expect(uno.scoringMode).toBe('RACE_HIGH');
+    expect(uno.defaultTargetScore).toBe(500);
+    const store = useGameStore.getState();
+    store.createGame(setup);
+    store.submitRoundScore({ playerId: 'a', points: 75 });
+    expect(store.submitRoundScore({ playerId: 'b', points: first }).hasWinner).toBe(false);
+    expect(store.submitRoundScore({ playerId: 'b', points: last })).toEqual({ hasWinner: true, winnerId: 'b' });
+    const game = useGameStore.getState().activeGame!;
+    expect(game.rounds).toHaveLength(3);
+    expect(calculatePlayerTotals(game)).toEqual({ a: 75, b: first + last });
+    expect(game.winnerId).toBe('b');
+  });
+
+  it('uses high scores for legacy Uno rematches and keeps Hearts low', () => {
+    const store = useGameStore.getState();
+    store.createGame({ ...setup, scoringMode: 'RACE_LOW' });
+    store.submitRoundScore({ playerId: 'b', points: 75 });
+    store.endMatchManually();
+    expect(useGameStore.getState().activeGame?.winnerId).toBe('b');
+    const hearts = GAME_PRESETS.find((preset) => preset.id === 'hearts')!;
+    store.createGame({ ...setup, presetId: hearts.id, scoringMode: hearts.scoringMode });
+    expect(useGameStore.getState().activeGame?.scoringMode).toBe('RACE_LOW');
+  });
+
   it('creates a new game session on the scoreboard (not play mode)', () => {
     const store = useGameStore.getState();
     store.createGame({
       name: 'Test Uno Match',
-      scoringMode: 'RACE_LOW',
+      scoringMode: 'RACE_HIGH',
       roundScoringType: 'SINGLE_WINNER',
       targetScore: 500,
       players: [

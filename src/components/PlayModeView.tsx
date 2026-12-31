@@ -21,6 +21,7 @@ export const PlayModeView: React.FC<PlayModeViewProps> = ({
   onFlipToDashboard,
   onEndMatch,
 }) => {
+  const isUno = game.presetId === 'uno';
   const [selectedPlayerIndex, setSelectedPlayerIndex] = useState(0);
   const [scoreInput, setScoreInput] = useState('');
   const [bonusInput, setBonusInput] = useState('');
@@ -66,6 +67,8 @@ export const PlayModeView: React.FC<PlayModeViewProps> = ({
     setBonusInput('');
     setPenaltyInput('');
 
+    if (isUno) return;
+
     // Advance to next player in turn order
     if (selectedPlayerIndex < game.players.length - 1) {
       setSelectedPlayerIndex((prev) => prev + 1);
@@ -82,7 +85,7 @@ export const PlayModeView: React.FC<PlayModeViewProps> = ({
           <CardContent className="w-full flex-row items-center justify-between gap-2 p-0">
             <View className="min-w-0 flex-1 gap-0.5 pr-2">
               <Text className="text-chip-mustard text-[10px] font-black tracking-widest uppercase">
-                Turn-by-Turn Play Mode
+                {isUno ? 'Uno Play Mode' : 'Turn-by-Turn Play Mode'}
               </Text>
               <Text className="text-foreground text-lg font-black" numberOfLines={1}>
                 Round {currentRoundNumber}
@@ -113,7 +116,11 @@ export const PlayModeView: React.FC<PlayModeViewProps> = ({
           </CardContent>
         </Card>
 
-        {/* Player Turn Selector Carousel */}
+        {isUno && (
+          <Text className="text-foreground text-sm">
+            Select the round winner and enter the combined value of all opponents’ remaining cards.
+          </Text>
+        )}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -163,7 +170,9 @@ export const PlayModeView: React.FC<PlayModeViewProps> = ({
                     <Text className="text-sm font-black text-white">{activePlayer.initials}</Text>
                   </View>
                   <View>
-                    <Text className="text-muted-foreground text-xs">Logging score for:</Text>
+                    <Text className="text-muted-foreground text-xs">
+                      {isUno ? 'Round winner' : 'Logging score for:'}
+                    </Text>
                     <Text className="text-foreground text-base font-black">{activePlayer.name}</Text>
                   </View>
                 </View>

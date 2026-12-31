@@ -4,7 +4,7 @@ import { trackEvent } from '../services/analytics';
 import { storage } from '../services/storage';
 import type { GameSession, Player, Round, RoundScore, RoundScoringType, ScoringMode } from '../types/game';
 import { logError } from '../utils/logger';
-import { checkWinCondition, shouldAdvanceRound } from '../utils/scoring';
+import { checkWinCondition, getSortedPlayers, shouldAdvanceRound } from '../utils/scoring';
 import { trackMatchEvent } from '../utils/sentry';
 import { generateId } from '../utils/uuid';
 
@@ -69,7 +69,8 @@ export const useGameStore = create<GameState>((set, get) => ({
       id: generateId('game'),
       name: setup.name,
       presetId: setup.presetId,
-      scoringMode: setup.scoringMode,
+      // Rematches can inherit the old low-score Uno rule from saved games.
+      scoringMode: setup.presetId === 'uno' ? 'RACE_HIGH' : setup.scoringMode,
       roundScoringType: setup.roundScoringType,
       targetScore: setup.targetScore,
       players: setup.players,
@@ -208,7 +209,8 @@ export const useGameStore = create<GameState>((set, get) => ({
       ...activeGame,
       rounds: dropTrailingEmptyRound(activeGame.rounds),
       status: 'COMPLETED',
-      winnerId: winResult.winnerId || activeGame.winnerId,
+      winnerId:
+        activeGame.presetId === 'uno' ? getSortedPlayers(activeGame)[0]?.id : winResult.winnerId || activeGame.winnerId,
     };
     storage.archiveMatch(completedGame);
     const updatedHistory = storage.getMatchHistory();

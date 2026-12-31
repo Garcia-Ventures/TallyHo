@@ -1,3 +1,4 @@
+import { fireEvent, render } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -51,6 +52,24 @@ describe('PlayModeView Component', () => {
       },
     ],
   };
+
+  it('keeps the selected Uno winner for consecutive rounds', () => {
+    const submit = vi.fn();
+    const view = render(
+      <PlayModeView
+        game={{ ...mockGame, presetId: 'uno', roundScoringType: 'SINGLE_WINNER' }}
+        onScoreSubmitted={submit}
+        onFlipToDashboard={vi.fn()}
+        onEndMatch={vi.fn()}
+      />,
+    );
+    fireEvent.click(view.getByText('Bob'));
+    for (const digit of ['7', '5']) {
+      fireEvent.click(view.getByText(digit));
+      fireEvent.click(view.getByText(/Submit Round Score/));
+      expect(submit).toHaveBeenLastCalledWith(expect.objectContaining({ playerId: 'p2', points: Number(digit) }));
+    }
+  });
 
   it('renders active player turn, keypad, and action buttons', () => {
     const onScoreSubmitted = vi.fn();

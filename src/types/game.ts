@@ -100,12 +100,12 @@ export const GAME_PRESETS: GamePreset[] = [
   {
     id: 'uno',
     name: 'Uno',
-    description: 'Round winner adds remaining card points. First to 500 ends it—lowest total wins.',
+    description: 'The round winner collects the points from everyone else’s remaining cards. First to 500 wins.',
     icon: '🎴',
-    scoringMode: 'RACE_LOW',
+    scoringMode: 'RACE_HIGH',
     roundScoringType: 'SINGLE_WINNER',
     defaultTargetScore: 500,
-    badgeText: 'Lowest under 500',
+    badgeText: 'First to 500',
   },
   {
     id: 'pigs',

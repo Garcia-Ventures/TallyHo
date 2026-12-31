@@ -8,7 +8,7 @@ appId: com.gventureshq.tallyho
 # 1. Launch Preset Game Setup (Uno)
 - tapOn: "Uno"
 - assertVisible: "New Game Setup"
-- assertVisible: "Lowest under 500"
+- assertVisible: "First to 500"
 
 # 2. Start Match
 - tapOn: "🚀 Start Match"
@@ -27,9 +27,9 @@ appId: com.gventureshq.tallyho
 - tapOn: "0"
 - tapOn: "Save Round Score"
 
-# 5. Flip to Play Mode & Score Round 2 (keep under Uno's 500 race-low target)
+# 5. Flip to Play Mode & Score Round 2 (keep under Uno's 500-point target)
 - tapOn: "🎮 Enter Play Mode →"
-- assertVisible: "Turn-by-Turn Play Mode"
+- assertVisible: "Uno Play Mode"
 - tapOn: "5"
 - tapOn: "0"
 - tapOn: "✓ Submit Round Score"
