@@ -2,11 +2,13 @@ import { Button, Input, Text } from '@gv-tech/ui-native';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { GAME_PRESETS } from '../games/catalog';
+import type { GamePreset } from '../games/types';
 import { useTallyHoTheme } from '../hooks/useTallyHoTheme';
 import { nativeSound } from '../services/audio';
 import { usePlayerLibraryStore } from '../stores/usePlayerLibraryStore';
-import type { GamePreset, Player, RoundScoringType, ScoringMode } from '../types/game';
-import { GAME_PRESETS, PLAYER_COLORS } from '../types/game';
+import type { Player, RoundScoringType, ScoringMode } from '../types/game';
+import { PLAYER_COLORS } from '../types/game';
 import { generateId } from '../utils/uuid';
 import { ScreenContainer } from './ScreenContainer';
 import { MarkerButton } from './stationery/MarkerButton';

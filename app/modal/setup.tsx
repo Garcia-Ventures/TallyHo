@@ -2,15 +2,15 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { View } from 'react-native';
 
 import { GameSetupModal } from '../../src/components/GameSetupModal';
+import { findGamePreset } from '../../src/games/catalog';
 import { useGameStore } from '../../src/stores/useGameStore';
-import { GAME_PRESETS } from '../../src/types/game';
 
 export default function SetupModalRoute() {
   const router = useRouter();
   const { presetId } = useLocalSearchParams<{ presetId?: string }>();
   const createGame = useGameStore((state) => state.createGame);
 
-  const preset = GAME_PRESETS.find((p) => p.id === presetId) || null;
+  const preset = findGamePreset(presetId);
 
   return (
     <View className="bg-background flex-1">

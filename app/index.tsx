@@ -8,11 +8,11 @@ import { ScreenContainer } from '../src/components/ScreenContainer';
 import { MarkerButton } from '../src/components/stationery/MarkerButton';
 import { MarkerLabel } from '../src/components/stationery/MarkerLabel';
 import { PaperCard } from '../src/components/stationery/PaperCard';
+import { GAME_PRESETS } from '../src/games/catalog';
 import { getMatchSummary } from '../src/games/selectors';
+import type { GamePreset } from '../src/games/types';
 import { useTallyHoTheme } from '../src/hooks/useTallyHoTheme';
 import { useGameStore } from '../src/stores/useGameStore';
-import type { GamePreset } from '../src/types/game';
-import { GAME_PRESETS } from '../src/types/game';
 
 export default function HomeScreen() {
   const { ink, card, marginInk, rule } = useTallyHoTheme();
