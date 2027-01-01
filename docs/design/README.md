@@ -34,3 +34,9 @@ For native sign-off pause for the user's physical-device results. Never launch o
 Edit the [shared vector paths](../../src/components/brand/brandPaths.ts) and [palette](../../src/constants/colors.ts). From the repository root, run `node scripts/export-brand.mjs` with Node 24 and ImageMagick 7 (`magick` on PATH). This regenerates the light and dark PNGs in `assets/` and leaves store artwork alone.
 
 The launcher and favicon have solid backgrounds. Adaptive foregrounds, splash images and README logos use transparency. Android supplies its adaptive background separately. Expo selects the splash variant at startup before saved app preferences load. Rebuild native apps to check launcher masks and splash screens on physical devices.
+
+## Export store artwork
+
+After generating the application icons, run `node scripts/export-store.mjs` with the same tools. It writes the 1024 × 500 JPEG feature graphic, 512 × 512 RGBA Play icon and 1024 × 1024 lifetime product emblem under `assets/store/`. The illustrated banner uses Georgia Bold Italic from macOS. Set `TALLYHO_STORE_FONT` to the font file on other systems and check the caption width after rendering.
+
+The [Google Play preview asset guide](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en) covers listing requirements. These exports leave screenshots and the live listing unchanged.
