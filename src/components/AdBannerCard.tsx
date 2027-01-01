@@ -1,9 +1,10 @@
 import { Badge, Button, Card, CardContent, Text } from '@gv-tech/ui-native';
 import { ExternalLink, Megaphone, Sparkles } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, View } from 'react-native';
+import { Linking, Platform, View } from 'react-native';
 
 import { resolveAndroidBannerUnitId } from '../constants/admob';
+import { resolveAdSenseSlotConfig } from '../constants/adsense';
 import { PALETTE } from '../constants/colors';
 import type { AdContent } from '../constants/config';
 import { AD_CONFIG } from '../constants/config';
@@ -11,6 +12,7 @@ import { nextHouseAd } from '../constants/houseAdRotation';
 import { trackEvent } from '../services/analytics';
 import { useSettingsStore } from '../stores/useSettingsStore';
 import type { AdBannerPlacement } from './adBannerPlacement';
+import { AdSenseSlot, adsenseAdsSupported } from './AdSenseSlot';
 import { NativeAdSlot, nativeAdsSupported } from './NativeAdSlot';
 import { RemoveAdsModal } from './RemoveAdsModal';
 
@@ -40,22 +42,46 @@ export function AdBannerCard({ placement = 'home', className = '' }: AdBannerCar
         EXPO_PUBLIC_ADMOB_BANNER_ANDROID: process.env.EXPO_PUBLIC_ADMOB_BANNER_ANDROID,
       })
     : null;
-  const canAttemptNetwork =
+  const adSenseSlot =
+    Platform.OS === 'web' && adsenseAdsSupported && placement !== 'settings'
+      ? resolveAdSenseSlotConfig(
+          {
+            EXPO_PUBLIC_ADSENSE_ENABLED: process.env.EXPO_PUBLIC_ADSENSE_ENABLED,
+            EXPO_PUBLIC_ADSENSE_SITE_READY: process.env.EXPO_PUBLIC_ADSENSE_SITE_READY,
+            EXPO_PUBLIC_ADSENSE_CONSENT_CONFIGURED: process.env.EXPO_PUBLIC_ADSENSE_CONSENT_CONFIGURED,
+            EXPO_PUBLIC_ADSENSE_PUBLISHER_ID: process.env.EXPO_PUBLIC_ADSENSE_PUBLISHER_ID,
+            EXPO_PUBLIC_ADSENSE_HOME_SLOT: process.env.EXPO_PUBLIC_ADSENSE_HOME_SLOT,
+            EXPO_PUBLIC_ADSENSE_GAME_OVER_SLOT: process.env.EXPO_PUBLIC_ADSENSE_GAME_OVER_SLOT,
+          },
+          placement,
+        )
+      : null;
+  const canAttemptNative =
     settingsLoaded &&
     !settings.isAdFree &&
     !settings.isAdBlocked &&
     nativeAdsSupported &&
     Boolean(unitId) &&
     !networkUnavailable;
-  // Only swap the visible card once AdMob has a fill. Until then (and on no-fill),
-  // keep the house-ad card so the slot still monetizes via Pro / sister products.
-  const showNetwork = canAttemptNetwork && networkLoaded;
+  const canAttemptWeb =
+    settingsLoaded &&
+    !settings.isAdFree &&
+    !settings.isAdBlocked &&
+    Platform.OS === 'web' &&
+    adsenseAdsSupported &&
+    Boolean(adSenseSlot) &&
+    !networkUnavailable;
+  const showNetwork = canAttemptNative && networkLoaded;
+  // AdSense must stay visible while its request is pending; never hide it behind
+  // a house ad. A no-fill, blocked script, or timeout switches to the house card.
+  const showWebNetwork = canAttemptWeb;
+  const showHouseAd = !showNetwork && !showWebNetwork;
 
   // Select ad content on mount & track impression.
   // The ref skips a second run of the same placement (React strict mode)
   // so the rotation advances once per real impression.
   useEffect(() => {
-    if (!settingsLoaded || settings.isAdFree || showNetwork) {
+    if (!settingsLoaded || settings.isAdFree || showNetwork || showWebNetwork) {
       return;
     }
 
@@ -92,7 +118,7 @@ export function AdBannerCard({ placement = 'home', className = '' }: AdBannerCar
       placement,
       badge: selectedAd.badge,
     });
-  }, [placement, settings.isAdBlocked, settings.isAdFree, settingsLoaded, showNetwork]);
+  }, [placement, settings.isAdBlocked, settings.isAdFree, settingsLoaded, showNetwork, showWebNetwork]);
 
   if (!settingsLoaded || settings.isAdFree) {
     return null;
@@ -118,7 +144,7 @@ export function AdBannerCard({ placement = 'home', className = '' }: AdBannerCar
   return (
     <View className={className}>
       {/* Keep one NativeAdSlot mounted so a successful fill does not remount the banner. */}
-      {canAttemptNetwork && unitId ? (
+      {canAttemptNative && unitId ? (
         <View
           pointerEvents={showNetwork ? 'auto' : 'none'}
           accessibilityElementsHidden={!showNetwork}
@@ -144,7 +170,27 @@ export function AdBannerCard({ placement = 'home', className = '' }: AdBannerCar
         </View>
       ) : null}
 
-      {!showNetwork ? (
+      {showWebNetwork && adSenseSlot ? (
+        <Card className="border-border bg-card overflow-visible rounded-2xl border p-5 shadow-xs">
+          <CardContent className="gap-3.5 p-0">
+            <View className="flex-row items-center justify-between">
+              <Badge variant="secondary" className="bg-chip-mustard/20 px-2.5 py-0.5">
+                <Text className="text-chip-mustard text-[9px] font-black tracking-wider uppercase">Ad</Text>
+              </Badge>
+              <Text className="text-muted-foreground text-[10px] font-medium">Supports Free TallyHo</Text>
+            </View>
+            <AdSenseSlot
+              publisherId={adSenseSlot.publisherId}
+              slotId={adSenseSlot.slotId}
+              placement={placement}
+              onUnavailable={onNetworkUnavailable}
+              onLoaded={onNetworkLoaded}
+            />
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {showHouseAd ? (
         <>
           <Card className="border-border bg-card rounded-2xl border p-5 shadow-xs">
             <CardContent className="gap-3.5 p-0">
