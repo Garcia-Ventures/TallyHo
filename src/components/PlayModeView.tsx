@@ -2,6 +2,7 @@ import { Button, Text } from '@gv-tech/ui-native';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { getScoringProfile } from '../games/scoringProfile';
 import { useTallyHoTheme } from '../hooks/useTallyHoTheme';
 import { nativeSound } from '../services/audio';
 import type { GameSession, Player, RoundScore } from '../types/game';
@@ -27,7 +28,7 @@ export const PlayModeView: React.FC<PlayModeViewProps> = ({
   onEndMatch,
 }) => {
   const { ink, paper, card, marker, markerInk, marginInk, rule } = useTallyHoTheme();
-  const isUno = game.presetId === 'uno';
+  const profile = getScoringProfile(game.presetId);
   const [selectedPlayerIndex, setSelectedPlayerIndex] = useState(0);
   const [scoreInput, setScoreInput] = useState('');
   const [bonusInput, setBonusInput] = useState('');
@@ -73,7 +74,7 @@ export const PlayModeView: React.FC<PlayModeViewProps> = ({
     setBonusInput('');
     setPenaltyInput('');
 
-    if (isUno) return;
+    if (profile.playerSelection === 'retain') return;
 
     // Advance to next player in turn order
     if (selectedPlayerIndex < game.players.length - 1) {
@@ -91,7 +92,7 @@ export const PlayModeView: React.FC<PlayModeViewProps> = ({
           <View className="flex-row flex-wrap items-center justify-between gap-2">
             <View className="gap-1">
               <Text className="text-xs font-bold" style={{ color: marginInk }}>
-                {isUno ? 'Uno Play Mode' : 'Turn-by-Turn Play Mode'}
+                {profile.playTitle}
               </Text>
               <LiveMarker round={currentRoundNumber} />
             </View>
@@ -119,11 +120,7 @@ export const PlayModeView: React.FC<PlayModeViewProps> = ({
           </View>
         </PaperCard>
 
-        {isUno && (
-          <Text className="text-foreground text-sm">
-            Select the round winner and enter the combined value of all opponents’ remaining cards.
-          </Text>
-        )}
+        {profile.instructions && <Text className="text-foreground text-sm">{profile.instructions}</Text>}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -181,7 +178,7 @@ export const PlayModeView: React.FC<PlayModeViewProps> = ({
                   <Text className="text-sm font-black text-white">{activePlayer.initials}</Text>
                 </View>
                 <View className="min-w-0 flex-1">
-                  <Text className="text-muted-foreground text-xs">{isUno ? 'Round winner' : 'Logging score for:'}</Text>
+                  <Text className="text-muted-foreground text-xs">{profile.playerLabel}</Text>
                   <Text className="text-foreground text-base font-black">{activePlayer.name}</Text>
                 </View>
               </View>

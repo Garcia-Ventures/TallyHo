@@ -1,6 +1,15 @@
 import type { GamePreset } from '../types';
 export const uno: GamePreset = {
   id: 'uno',
+  scoringProfile: {
+    // Legacy rematches may supply the old low-score mode.
+    modeOnCreate: 'preset',
+    manualWinner: 'leader',
+    playerSelection: 'retain',
+    playTitle: 'Uno Play Mode',
+    playerLabel: 'Round winner',
+    instructions: 'Select the round winner and enter the combined value of all opponents’ remaining cards.',
+  },
   name: 'Uno',
   description: 'The round winner collects the points from everyone else’s remaining cards. First to 500 wins.',
   icon: '🎴',

@@ -1,5 +1,7 @@
 import type { GameSession, Round, RoundScore } from '../types/game';
 import { checkWinCondition, getSortedPlayers, shouldAdvanceRound } from '../utils/scoring';
+import { getScoringProfile } from './scoringProfile';
+
 function dropTrailingEmptyRound(rounds: Round[]): Round[] {
   const last = rounds[rounds.length - 1];
   if (!last || Object.keys(last.scores).length > 0) {
@@ -14,7 +16,9 @@ function complete(game: GameSession, winnerId?: string): GameSession {
 
 export function finishManually(game: GameSession) {
   const winnerId =
-    game.presetId === 'uno' ? getSortedPlayers(game)[0]?.id : checkWinCondition(game).winnerId || game.winnerId;
+    getScoringProfile(game.presetId).manualWinner === 'leader'
+      ? getSortedPlayers(game)[0]?.id
+      : checkWinCondition(game).winnerId || game.winnerId;
   return complete(game, winnerId);
 }
 

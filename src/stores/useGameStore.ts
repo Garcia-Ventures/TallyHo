@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 
+import { resolveCreationMode } from '../games/scoringProfile';
 import { applyScore, finishManually } from '../games/transitions';
 import { trackEvent } from '../services/analytics';
 import { storage } from '../services/storage';
@@ -61,8 +62,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       id: generateId('game'),
       name: setup.name,
       presetId: setup.presetId,
-      // Rematches can inherit the old low-score Uno rule from saved games.
-      scoringMode: setup.presetId === 'uno' ? 'RACE_HIGH' : setup.scoringMode,
+      scoringMode: resolveCreationMode(setup),
       roundScoringType: setup.roundScoringType,
       targetScore: setup.targetScore,
       players: setup.players,

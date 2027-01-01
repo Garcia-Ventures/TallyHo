@@ -1,5 +1,16 @@
 import type { ScoringMode, RoundScoringType } from '../types/game';
+
+export interface ScoringProfile {
+  modeOnCreate: 'setup' | 'preset';
+  manualWinner: 'target' | 'leader';
+  playerSelection: 'rotate' | 'retain';
+  playTitle: string;
+  playerLabel: string;
+  instructions?: string;
+}
+
 export interface GamePreset {
+  scoringProfile?: ScoringProfile;
   id: string;
   name: string;
   description: string;
