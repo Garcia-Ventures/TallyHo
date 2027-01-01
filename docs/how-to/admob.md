@@ -1,6 +1,6 @@
 # How to ship AdMob banners
 
-Android shows a non-personalized Google AdMob banner on the home screen and the game-over sheet. iOS and web keep the house-ad card. Pro (`isAdFree`) and the ad-blocker toggle hide the network banner. While consent/SDK init runs, and on a no-fill, a consent denial, or a missing production unit, the slot keeps the house-ad rotation in `AD_CONFIG.houseAds` so the placement stays monetized.
+Android shows a non-personalized Google AdMob banner on the home screen and the game-over sheet. iOS keeps the house-ad card. Web defaults to house ads until the AdSense rollout below. Pro (`isAdFree`) and the ad-blocker toggle hide the network banner. While consent/SDK init runs, and on a no-fill, a consent denial, or a missing production unit, the slot keeps the house-ad rotation in `AD_CONFIG.houseAds` so the placement stays monetized.
 
 The scoring screen never mounts `AdBannerCard`.
 
@@ -64,7 +64,29 @@ Do this only after the account is active. Do not submit an iOS binary that still
 
 ## Web
 
-Do not add AdMob or AdSense to the Expo web app. Web keeps house ads.
+The Expo web build supports one manual AdSense display unit on the home screen.
+Pro viewers see no ad. The in-app blocker setting keeps the existing promotional fallback.
+Other web placements remain house-only.
+
+Keep live delivery disabled until these checks are complete.
+
+1. Check the existing Google publisher account for AdSense access and confirm the status of
+   `gventureshq.com` in Sites. Verify ownership as directed by Google and publish the
+   account-provided seller record at the root domain's `/ads.txt`. Mobile `app-ads.txt` is separate.
+2. Confirm site approval, keep Auto ads off and create a responsive horizontal display unit.
+3. Review privacy disclosures and integrate any required consent flow before enabling.
+   The build flag is global and provides no per-visitor consent check.
+4. Run the component tests and web build. Verify the home layout on narrow and wide screens,
+   the Pro and blocker settings, and simulated failures without requesting live ads.
+5. In the production web build only, set `EXPO_PUBLIC_ADSENSE_CLIENT` to the
+   `ca-pub-` publisher ID and `EXPO_PUBLIC_ADSENSE_HOME_SLOT` to the ten-digit unit ID.
+   Set `EXPO_PUBLIC_ADSENSE_ENABLED=true` and leave `EXPO_PUBLIC_SHOW_TEST_ADS` unset or false.
+   Rebuild the web export. Only `tallyho.gventureshq.com` can request the unit.
+   Remove the enable flag and rebuild to roll back.
+
+A script error, no-fill or timeout restores the house card. Compare `web_ad_requested` with
+`web_ad_result` for diagnostics. Script failures can occur before a request.
+Use AdSense reports for billable impressions and revenue. Never click live ads.
 
 ## Store forms that ship with the Android binary
 
@@ -81,3 +103,4 @@ Use [Google's Mobile Ads SDK Play data disclosure](https://developers.google.com
 - `bun run test src/constants/admob.test.ts src/components/AdBannerCard.test.tsx src/components/AdBannerCard.bundle.test.ts src/components/NativeAdSlot.android.test.tsx`
 - On a device, a development build shows Google's **Test Ad** label on home and game over, nothing on the score table, a house card when the ad fails, nothing for Pro, and the house fallback when the ad-blocker toggle is on.
 - Do not click your own live ads. Test ads are safe to click.
+
