@@ -1,20 +1,12 @@
 import { create } from 'zustand';
 
+import { applyScore, finishManually } from '../games/transitions';
 import { trackEvent } from '../services/analytics';
 import { storage } from '../services/storage';
 import type { GameSession, Player, Round, RoundScore, RoundScoringType, ScoringMode } from '../types/game';
 import { logError } from '../utils/logger';
-import { checkWinCondition, getSortedPlayers, shouldAdvanceRound } from '../utils/scoring';
 import { trackMatchEvent } from '../utils/sentry';
 import { generateId } from '../utils/uuid';
-
-function dropTrailingEmptyRound(rounds: Round[]): Round[] {
-  const last = rounds[rounds.length - 1];
-  if (!last || Object.keys(last.scores).length > 0) {
-    return rounds;
-  }
-  return rounds.slice(0, -1);
-}
 
 interface GameState {
   activeGame: GameSession | null;
@@ -105,50 +97,18 @@ export const useGameStore = create<GameState>((set, get) => ({
       return { hasWinner: false, winnerId: '' };
     }
 
-    const currentRounds = [...activeGame.rounds];
-    if (currentRounds.length === 0) {
-      currentRounds.push({
-        roundNumber: 1,
-        timestamp: new Date().toISOString(),
-        scores: {},
-      });
-    }
-
-    const latestRoundIdx = currentRounds.length - 1;
-    const latestRound = { ...currentRounds[latestRoundIdx] };
-    const updatedScores = { ...latestRound.scores, [score.playerId]: score };
-    latestRound.scores = updatedScores;
-    currentRounds[latestRoundIdx] = latestRound;
-
+    const { updatedGame, completedGame, winResult, roundNumber } = applyScore(
+      activeGame,
+      score,
+      new Date().toISOString(),
+    );
     trackEvent('round_submitted', {
-      round_number: latestRound.roundNumber,
+      round_number: roundNumber,
       scoring_mode: activeGame.scoringMode,
     });
 
-    if (shouldAdvanceRound(activeGame, updatedScores)) {
-      currentRounds.push({
-        roundNumber: latestRound.roundNumber + 1,
-        timestamp: new Date().toISOString(),
-        scores: {},
-      });
-    }
-
-    const updatedGame: GameSession = {
-      ...activeGame,
-      rounds: currentRounds,
-      updatedAt: new Date().toISOString(),
-    };
-
     storage.saveActiveGame(updatedGame);
-    const winResult = checkWinCondition(updatedGame);
-
-    if (winResult.hasWinner) {
-      const completedGame: GameSession = {
-        ...updatedGame,
-        rounds: dropTrailingEmptyRound(currentRounds),
-        status: 'COMPLETED',
-        winnerId: winResult.winnerId,
-      };
+    if (completedGame) {
       storage.archiveMatch(completedGame);
       const updatedHistory = storage.getMatchHistory();
       trackEvent('match_completed', {
@@ -203,15 +163,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       return;
     }
 
-    const winResult = checkWinCondition(activeGame);
-
-    const completedGame: GameSession = {
-      ...activeGame,
-      rounds: dropTrailingEmptyRound(activeGame.rounds),
-      status: 'COMPLETED',
-      winnerId:
-        activeGame.presetId === 'uno' ? getSortedPlayers(activeGame)[0]?.id : winResult.winnerId || activeGame.winnerId,
-    };
+    const completedGame = finishManually(activeGame);
     storage.archiveMatch(completedGame);
     const updatedHistory = storage.getMatchHistory();
     trackEvent('match_completed', {
