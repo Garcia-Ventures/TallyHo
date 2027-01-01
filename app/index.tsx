@@ -8,11 +8,11 @@ import { ScreenContainer } from '../src/components/ScreenContainer';
 import { MarkerButton } from '../src/components/stationery/MarkerButton';
 import { MarkerLabel } from '../src/components/stationery/MarkerLabel';
 import { PaperCard } from '../src/components/stationery/PaperCard';
+import { getMatchSummary } from '../src/games/selectors';
 import { useTallyHoTheme } from '../src/hooks/useTallyHoTheme';
 import { useGameStore } from '../src/stores/useGameStore';
 import type { GamePreset } from '../src/types/game';
 import { GAME_PRESETS } from '../src/types/game';
-import { calculatePlayerTotals, getSortedPlayers } from '../src/utils/scoring';
 
 export default function HomeScreen() {
   const { ink, card, marginInk, rule } = useTallyHoTheme();
@@ -21,17 +21,7 @@ export default function HomeScreen() {
   const matchHistory = useGameStore((state) => state.matchHistory);
 
   const recentMatches = useMemo(() => {
-    return matchHistory.slice(0, 3).map((game) => {
-      if (game.winnerId) {
-        const winner = game.players.find((p) => p.id === game.winnerId);
-        return { game, winner };
-      }
-
-      const totals = calculatePlayerTotals(game);
-      const sorted = getSortedPlayers(game, totals);
-      const winner = sorted[0];
-      return { game, winner };
-    });
+    return matchHistory.slice(0, 3).map(getMatchSummary);
   }, [matchHistory]);
 
   const handleSelectPreset = (preset: GamePreset) => {

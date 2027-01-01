@@ -2,9 +2,9 @@ import { Button, Text } from '@gv-tech/ui-native';
 import React, { useMemo } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { getMatchSummary } from '../games/selectors';
 import { useTallyHoTheme } from '../hooks/useTallyHoTheme';
 import type { GameSession } from '../types/game';
-import { calculatePlayerTotals, getSortedPlayers } from '../utils/scoring';
 import { ScreenContainer } from './ScreenContainer';
 import { MarkerLabel } from './stationery/MarkerLabel';
 import { PaperCard } from './stationery/PaperCard';
@@ -18,10 +18,7 @@ export const HistoryLogModal: React.FC<HistoryLogModalProps> = ({ history, onCle
   const { ink, marginInk, rule } = useTallyHoTheme();
   const renderedHistory = useMemo(() => {
     return history.map((game) => {
-      const totals = calculatePlayerTotals(game);
-      const winner = game.winnerId
-        ? game.players.find((p) => p.id === game.winnerId)
-        : getSortedPlayers(game, totals)[0];
+      const { totals, winner } = getMatchSummary(game);
 
       return (
         <PaperCard key={game.id}>
