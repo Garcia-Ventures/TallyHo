@@ -1,5 +1,6 @@
 import type { GamePreset } from '../types';
 export const hearts: GamePreset = {
+  category: 'Cards',
   id: 'hearts',
   name: 'Hearts',
   description: 'Avoid penalty hearts & Queen of Spades. Lowest total score wins.',

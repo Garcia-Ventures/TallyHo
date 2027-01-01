@@ -1,5 +1,7 @@
 import type { GamePreset } from '../types';
 export const custom: GamePreset = {
+  category: 'Custom',
+  aliases: ['House Rules'],
   id: 'custom',
   name: 'Custom Game',
   description: 'Configure custom scoring modes, win conditions, and round rules.',

@@ -4,18 +4,18 @@ import { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { AdBannerCard } from '../src/components/AdBannerCard';
+import { GameLibrary } from '../src/components/GameLibrary';
 import { ScreenContainer } from '../src/components/ScreenContainer';
 import { MarkerButton } from '../src/components/stationery/MarkerButton';
 import { MarkerLabel } from '../src/components/stationery/MarkerLabel';
 import { PaperCard } from '../src/components/stationery/PaperCard';
-import { GAME_PRESETS } from '../src/games/catalog';
 import { getMatchSummary } from '../src/games/selectors';
 import type { GamePreset } from '../src/games/types';
 import { useTallyHoTheme } from '../src/hooks/useTallyHoTheme';
 import { useGameStore } from '../src/stores/useGameStore';
 
 export default function HomeScreen() {
-  const { ink, card, marginInk, rule } = useTallyHoTheme();
+  const { ink, marginInk, rule } = useTallyHoTheme();
   const router = useRouter();
   const activeGame = useGameStore((state) => state.activeGame);
   const matchHistory = useGameStore((state) => state.matchHistory);
@@ -38,7 +38,7 @@ export default function HomeScreen() {
   };
 
   return (
-    <ScreenContainer>
+    <ScreenContainer keyboardShouldPersistTaps="handled">
       <View className="gap-8">
         {/* Active Game Resume Banner */}
         {activeGame && activeGame.status === 'ACTIVE' && (
@@ -86,30 +86,7 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          <View className="flex-row flex-wrap justify-between gap-y-3">
-            {GAME_PRESETS.map((preset) => (
-              <Pressable
-                key={preset.id}
-                accessibilityRole="button"
-                onPress={() => handleSelectPreset(preset)}
-                className="w-[48.5%] gap-2 rounded-xl border p-3 active:opacity-75 sm:w-[32%] sm:p-4"
-                style={{ backgroundColor: card, borderColor: rule }}
-              >
-                <View className="flex-row flex-wrap items-center gap-2 border-b pb-2" style={{ borderColor: rule }}>
-                  <Text className="text-xl">{preset.icon}</Text>
-                  <Text className="text-base font-black" style={{ color: ink }}>
-                    {preset.name}
-                  </Text>
-                </View>
-                <Text className="grow text-xs leading-relaxed" style={{ color: ink }}>
-                  {preset.description}
-                </Text>
-                <Text className="text-xs font-bold italic" style={{ color: marginInk }}>
-                  {preset.badgeText}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
+          <GameLibrary onSelect={handleSelectPreset} />
         </View>
 
         <AdBannerCard placement="home" className="pt-2" />

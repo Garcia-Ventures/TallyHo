@@ -9,7 +9,12 @@ export interface ScoringProfile {
   instructions?: string;
 }
 
+export const GAME_CATEGORIES = ['Cards', 'Dice', 'Tiles', 'Custom'] as const;
+export type GameCategory = (typeof GAME_CATEGORIES)[number];
+
 export interface GamePreset {
+  category: GameCategory;
+  aliases?: readonly string[];
   scoringProfile?: ScoringProfile;
   id: string;
   name: string;

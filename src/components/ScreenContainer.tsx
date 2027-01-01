@@ -12,6 +12,7 @@ export interface ScreenContainerProps {
   maxWidth?: ScreenMaxWidth;
   padding?: ScreenPadding;
   scrollable?: boolean;
+  keyboardShouldPersistTaps?: 'handled' | 'never';
   className?: string;
   contentClassName?: string;
 }
@@ -44,6 +45,7 @@ export const ScreenContainer: React.FC<ScreenContainerProps> = ({
   maxWidth = '4xl',
   padding = 'normal',
   scrollable = true,
+  keyboardShouldPersistTaps,
   className,
   contentClassName,
 }) => {
@@ -76,6 +78,7 @@ export const ScreenContainer: React.FC<ScreenContainerProps> = ({
         {headerElement}
         <ScrollView
           className="w-full flex-1"
+          keyboardShouldPersistTaps={keyboardShouldPersistTaps}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ flexGrow: 1, paddingBottom: 48 }}
         >

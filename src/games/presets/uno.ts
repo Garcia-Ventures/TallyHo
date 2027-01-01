@@ -1,5 +1,6 @@
 import type { GamePreset } from '../types';
 export const uno: GamePreset = {
+  category: 'Cards',
   id: 'uno',
   scoringProfile: {
     // Legacy rematches may supply the old low-score mode.

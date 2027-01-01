@@ -18,6 +18,9 @@ vi.mock('react-native', () => ({
 vi.mock('react-native-svg', () => ({ default: 'svg', Path: 'path' }));
 vi.mock('@gv-tech/ui-native', () => ({
   useTheme: () => ({ resolvedTheme: 'light' }),
+  Input: ({ value, onChangeText }: { value: string; onChangeText: (value: string) => void }) => (
+    <input value={value} onChange={(event) => onChangeText(event.target.value)} />
+  ),
   Badge: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
   Button: ({ children, onPress }: { children?: React.ReactNode; onPress?: () => void }) => (
     <button type="button" onClick={onPress}>
@@ -37,9 +40,9 @@ vi.mock('../src/components/ScreenContainer', () => ({
   ScreenContainer: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
 
+import { HOME_PRESETS } from '../src/games/catalog';
 import { storage } from '../src/services/storage';
 import { useGameStore } from '../src/stores/useGameStore';
-import { GAME_PRESETS } from '../src/types/game';
 import HomeScreen from './index';
 
 function createMatch() {
@@ -80,9 +83,24 @@ describe('home screen', () => {
     expect(push).toHaveBeenCalledWith(`/match/${useGameStore.getState().activeGame?.id}`);
   });
 
+  it('filters the library, clears empty results and opens aliases by saved ID', () => {
+    render(<HomeScreen />);
+    fireEvent.click(screen.getByText(/Game Library/));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '500 rum' } });
+    expect(screen.queryByText('Uno')).toBeNull();
+    fireEvent.click(screen.getByText('Rummy 500'));
+    expect(push).toHaveBeenLastCalledWith({ pathname: '/modal/setup', params: { presetId: 'rummy' } });
+    fireEvent.click(screen.getByText('Dice'));
+    expect(screen.queryByText('Rummy 500')).toBeNull();
+    fireEvent.click(screen.getByText('Clear filters'));
+    expect(screen.getByText('Uno')).toBeTruthy();
+    fireEvent.click(screen.getByText('Back to quick picks'));
+    expect(screen.queryByRole('textbox')).toBeNull();
+  });
+
   it('opens each rulebook, custom setup and settings', () => {
     render(<HomeScreen />);
-    for (const preset of GAME_PRESETS) {
+    for (const preset of HOME_PRESETS) {
       fireEvent.click(screen.getByText(preset.name));
       expect(push).toHaveBeenLastCalledWith({ pathname: '/modal/setup', params: { presetId: preset.id } });
     }
