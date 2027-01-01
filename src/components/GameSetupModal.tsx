@@ -18,6 +18,7 @@ import { nativeSound } from '../services/audio';
 import { usePlayerLibraryStore } from '../stores/usePlayerLibraryStore';
 import type { Player } from '../types/game';
 import { generateId } from '../utils/uuid';
+import { RulebookButton } from './RulebookButton';
 import { ScreenContainer } from './ScreenContainer';
 import { MarkerButton } from './stationery/MarkerButton';
 import { MarkerLabel } from './stationery/MarkerLabel';
@@ -111,6 +112,7 @@ export const GameSetupModal: React.FC<GameSetupModalProps> = ({ preset, onStartG
               );
             })}
           </ScrollView>
+          <RulebookButton presetId={draft.preset?.id} />
         </View>
 
         <PaperCard>

@@ -88,6 +88,9 @@ describe('home screen', () => {
     fireEvent.click(screen.getByText(/Game Library/));
     fireEvent.change(screen.getByRole('textbox'), { target: { value: '500 rum' } });
     expect(screen.queryByText('Uno')).toBeNull();
+    fireEvent.click(screen.getByText('Rules'));
+    expect(push).toHaveBeenCalledWith({ pathname: '/modal/rules', params: { presetId: 'rummy' } });
+    expect(push).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByText('Rummy 500'));
     expect(push).toHaveBeenLastCalledWith({ pathname: '/modal/setup', params: { presetId: 'rummy' } });
     fireEvent.click(screen.getByText('Dice'));

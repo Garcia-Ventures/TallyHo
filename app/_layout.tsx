@@ -11,6 +11,7 @@ import { CustomHeader, type CustomHeaderProps } from '../src/components/CustomHe
 import { ErrorBoundary } from '../src/components/ErrorBoundary';
 import { HeaderBackButton } from '../src/components/HeaderBackButton';
 import { HeaderCloseButton } from '../src/components/HeaderCloseButton';
+import { RulebookButton } from '../src/components/RulebookButton';
 import { useTallyHoTheme } from '../src/hooks/useTallyHoTheme';
 import { initAnalytics } from '../src/services/analytics';
 import {
@@ -41,6 +42,11 @@ function WebHeader(props: CustomHeaderProps) {
 
 function AppLogoTitle() {
   return <BrandLogo />;
+}
+
+function MatchRulesButton() {
+  const presetId = useGameStore((state) => state.activeGame?.presetId);
+  return <RulebookButton presetId={presetId} />;
 }
 
 function ThemedHeaderCloseButton() {
@@ -93,6 +99,7 @@ function ThemedStack() {
         name="match/[id]"
         options={{
           title: 'Active Match',
+          headerRight: MatchRulesButton,
           headerBackTitle: 'Home',
         }}
       />
@@ -101,6 +108,17 @@ function ThemedStack() {
         options={{
           presentation: 'modal',
           title: 'New Game Setup',
+          headerShown: true,
+          headerBackVisible: false,
+          headerLeft: () => null,
+          headerRight: ThemedHeaderCloseButton,
+        }}
+      />
+      <Stack.Screen
+        name="modal/rules"
+        options={{
+          presentation: 'modal',
+          title: 'Game Rules',
           headerShown: true,
           headerBackVisible: false,
           headerLeft: () => null,

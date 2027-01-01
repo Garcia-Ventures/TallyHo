@@ -2,6 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const push = vi.hoisted(() => vi.fn());
+vi.mock('expo-router', () => ({ useRouter: () => ({ push }) }));
 const theme = vi.hoisted(() => ({ resolvedTheme: 'light' }));
 vi.mock('react-native-svg', () => ({ default: 'svg', Path: 'path' }));
 vi.mock('@gv-tech/ui-native', () => ({
@@ -86,6 +88,16 @@ describe('GameSetupModal Component', () => {
     );
   });
 
+  it('opens the selected rules while preserving pending setup edits', () => {
+    const start = vi.fn();
+    render(<GameSetupModal preset={null} onStartGame={start} />);
+    fireEvent.click(screen.getByText('Hearts'));
+    fireEvent.change(screen.getByPlaceholderText('No target'), { target: { value: '50' } });
+    fireEvent.click(screen.getByText('Rules'));
+    expect(push).toHaveBeenCalledWith({ pathname: '/modal/rules', params: { presetId: 'hearts' } });
+    expect(start).not.toHaveBeenCalled();
+    expect(screen.getByDisplayValue('50')).toBeTruthy();
+  });
   it('includes a pending name and offers the saved profile in the next match', () => {
     const start = vi.fn();
     const first = render(<GameSetupModal preset={null} onStartGame={start} />);

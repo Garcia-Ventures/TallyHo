@@ -6,6 +6,7 @@ import { HOME_PRESETS } from '../games/catalog';
 import { searchGames } from '../games/library';
 import { GAME_CATEGORIES, type GameCategory, type GamePreset } from '../games/types';
 import { useTallyHoTheme } from '../hooks/useTallyHoTheme';
+import { RulebookButton } from './RulebookButton';
 
 export function GameLibrary({ onSelect }: { onSelect: (preset: GamePreset) => void }) {
   const { ink, card, paper, marker, markerInk, marginInk, rule } = useTallyHoTheme();
@@ -79,26 +80,31 @@ export function GameLibrary({ onSelect }: { onSelect: (preset: GamePreset) => vo
       )}
       <View className="flex-row flex-wrap justify-between gap-y-3">
         {games.map((preset) => (
-          <Pressable
+          <View
             key={preset.id}
-            accessibilityRole="button"
-            onPress={() => onSelect(preset)}
-            className="w-[48.5%] gap-2 rounded-xl border p-3 active:opacity-75 sm:w-[32%] sm:p-4"
+            className="w-[48.5%] overflow-hidden rounded-xl border sm:w-[32%]"
             style={{ backgroundColor: card, borderColor: rule }}
           >
-            <View className="flex-row flex-wrap items-center gap-2 border-b pb-2" style={{ borderColor: rule }}>
-              <Text className="text-xl">{preset.icon}</Text>
-              <Text className="text-base font-black" style={{ color: ink }}>
-                {preset.name}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => onSelect(preset)}
+              className="grow gap-2 p-3 active:opacity-75 sm:p-4"
+            >
+              <View className="flex-row flex-wrap items-center gap-2 border-b pb-2" style={{ borderColor: rule }}>
+                <Text className="text-xl">{preset.icon}</Text>
+                <Text className="text-base font-black" style={{ color: ink }}>
+                  {preset.name}
+                </Text>
+              </View>
+              <Text className="grow text-xs leading-relaxed" style={{ color: ink }}>
+                {preset.description}
               </Text>
-            </View>
-            <Text className="grow text-xs leading-relaxed" style={{ color: ink }}>
-              {preset.description}
-            </Text>
-            <Text className="text-xs font-bold italic" style={{ color: marginInk }}>
-              {preset.badgeText}
-            </Text>
-          </Pressable>
+              <Text className="text-xs font-bold italic" style={{ color: marginInk }}>
+                {preset.badgeText}
+              </Text>
+            </Pressable>
+            {expanded && <RulebookButton presetId={preset.id} />}
+          </View>
         ))}
       </View>
     </View>
