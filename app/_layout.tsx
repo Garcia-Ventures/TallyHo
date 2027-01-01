@@ -126,6 +126,17 @@ function ThemedStack() {
         }}
       />
       <Stack.Screen
+        name="modal/game-request"
+        options={{
+          presentation: 'modal',
+          title: 'Request a Game',
+          headerShown: true,
+          headerBackVisible: false,
+          headerLeft: () => null,
+          headerRight: ThemedHeaderCloseButton,
+        }}
+      />
+      <Stack.Screen
         name="modal/keypad"
         options={{
           presentation: 'modal',

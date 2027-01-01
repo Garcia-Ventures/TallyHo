@@ -95,6 +95,8 @@ describe('home screen', () => {
     expect(push).toHaveBeenLastCalledWith({ pathname: '/modal/setup', params: { presetId: 'rummy' } });
     fireEvent.click(screen.getByText('Dice'));
     expect(screen.queryByText('Rummy 500')).toBeNull();
+    fireEvent.click(screen.getByText(/Request a game/));
+    expect(push).toHaveBeenLastCalledWith('/modal/game-request');
     fireEvent.click(screen.getByText('Clear filters'));
     expect(screen.getByText('Uno')).toBeTruthy();
     fireEvent.click(screen.getByText('Back to quick picks'));

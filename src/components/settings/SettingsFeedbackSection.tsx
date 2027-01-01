@@ -4,16 +4,17 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { PALETTE } from '../../constants/colors';
-import { FEEDBACK_ENDPOINT } from '../../constants/config';
 import { useTallyHoTheme } from '../../hooks/useTallyHoTheme';
 import { nativeSound } from '../../services/audio';
+import { sendFeedback, type Feedback } from '../../services/feedback';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { showToast } from '../../utils/toast';
+import { GameRequestLink } from '../GameRequestLink';
 import { PaperCard } from '../stationery/PaperCard';
 
 export function SettingsFeedbackSection() {
   const { marginInk } = useTallyHoTheme();
-  const [category, setCategory] = useState<'General' | 'Bug' | 'Feature'>('General');
+  const [category, setCategory] = useState<Feedback['category']>('General');
   const [email, setEmail] = useState('');
   const [feedback, setFeedback] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -31,27 +32,19 @@ export function SettingsFeedbackSection() {
 
     try {
       const settings = useSettingsStore.getState().settings;
-      const response = await fetch(FEEDBACK_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
+      const sent = await sendFeedback({
+        category,
+        email: email.trim() || 'Anonymous User',
+        message: feedback.trim(),
+        settings: {
+          theme: settings.themeMode,
+          sound: settings.soundEnabled,
+          haptics: settings.hapticsEnabled,
+          isAdFree: settings.isAdFree,
         },
-        body: JSON.stringify({
-          category,
-          email: email.trim() || 'Anonymous User',
-          message: feedback.trim(),
-          timestamp: new Date().toISOString(),
-          settings: {
-            theme: settings.themeMode,
-            sound: settings.soundEnabled,
-            haptics: settings.hapticsEnabled,
-            isAdFree: settings.isAdFree,
-          },
-        }),
       });
 
-      if (response.ok) {
+      if (sent) {
         setFeedbackStatus('success');
         setFeedback('');
         setEmail('');
@@ -83,6 +76,7 @@ export function SettingsFeedbackSection() {
         </CardDescription>
       </CardHeader>
       <CardContent className="gap-4 p-0">
+        <GameRequestLink />
         <View className="gap-1.5">
           <Text className="text-foreground text-xs font-bold">Feedback Category</Text>
           <View className="flex-row gap-2">

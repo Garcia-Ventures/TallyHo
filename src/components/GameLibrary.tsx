@@ -6,6 +6,7 @@ import { HOME_PRESETS } from '../games/catalog';
 import { searchGames } from '../games/library';
 import { GAME_CATEGORIES, type GameCategory, type GamePreset } from '../games/types';
 import { useTallyHoTheme } from '../hooks/useTallyHoTheme';
+import { GameRequestLink } from './GameRequestLink';
 import { RulebookButton } from './RulebookButton';
 
 export function GameLibrary({ onSelect }: { onSelect: (preset: GamePreset) => void }) {
@@ -68,6 +69,7 @@ export function GameLibrary({ onSelect }: { onSelect: (preset: GamePreset) => vo
               );
             })}
           </View>
+          <GameRequestLink />
           {!games.length && (
             <View className="items-center gap-2 py-4">
               <Text style={{ color: ink }}>No games match your search and filters.</Text>

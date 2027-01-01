@@ -106,7 +106,7 @@ export default function PrivacyPolicyScreen() {
                 The email address and the RevenueCat customer record used to restore or buy TallyHo Pro.
               </Text>
               <Text className="text-muted-foreground text-xs leading-5 font-medium">
-                Feedback messages and the optional reply email sent through Formspree.
+                Feedback messages, game requests and the optional reply email sent through Formspree.
               </Text>
             </View>
 
@@ -346,10 +346,10 @@ export default function PrivacyPolicyScreen() {
                 </Badge>
               </View>
               <Text className="text-muted-foreground text-xs leading-5 font-medium">
-                When you choose to submit feedback or bug reports via the in-app Settings modal, your feedback message,
-                optional reply email, and app version are transmitted securely to Formspree (
-                <Text className="text-foreground font-bold">https://formspree.io</Text>) over TLS 1.3 encryption solely
-                to process your inquiry.
+                When you submit feedback or a game request, Formspree receives your entries, the submission time and any
+                reply email you provide. General feedback also includes your theme, sound, haptic and ad-free settings.
+                Game requests include the game name, category, rules link or instructions and any player count or notes
+                you enter. We use these details to review and respond to your submission.
               </Text>
             </View>
 
