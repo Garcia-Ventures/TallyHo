@@ -28,3 +28,9 @@ For native sign-off pause for the user's physical-device results. Never launch o
 - Check launcher, splash, header and settings after switching themes and restarting.
 - Enter and correct scores, flip rapidly and finish a match with reduced motion on and off.
 - Check purchase presentation and supply the final store captures.
+
+## Export application artwork
+
+Edit the [shared vector paths](../../src/components/brand/brandPaths.ts) and [palette](../../src/constants/colors.ts). From the repository root, run `node scripts/export-brand.mjs` with Node 24 and ImageMagick 7 (`magick` on PATH). This regenerates the light and dark PNGs in `assets/` and leaves store artwork alone.
+
+The launcher and favicon have solid backgrounds. Adaptive foregrounds, splash images and README logos use transparency. Android supplies its adaptive background separately. Expo selects the splash variant at startup before saved app preferences load. Rebuild native apps to check launcher masks and splash screens on physical devices.
