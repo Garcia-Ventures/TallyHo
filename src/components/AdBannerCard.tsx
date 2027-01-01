@@ -13,6 +13,7 @@ import { useSettingsStore } from '../stores/useSettingsStore';
 import type { AdBannerPlacement } from './adBannerPlacement';
 import { NativeAdSlot, nativeAdsSupported } from './NativeAdSlot';
 import { RemoveAdsModal } from './RemoveAdsModal';
+import { getHomeUnit, WebAdSlot } from './WebAdSlot';
 
 interface AdBannerCardProps {
   placement?: AdBannerPlacement;
@@ -47,6 +48,11 @@ export function AdBannerCard({ placement = 'home', className = '' }: AdBannerCar
     nativeAdsSupported &&
     Boolean(unitId) &&
     !networkUnavailable;
+  const webUnit =
+    settingsLoaded && !settings.isAdFree && !settings.isAdBlocked && !networkUnavailable && placement === 'home'
+      ? getHomeUnit()
+      : null;
+  const showingWebAd = Boolean(webUnit);
   // Only swap the visible card once AdMob has a fill. Until then (and on no-fill),
   // keep the house-ad card so the slot still monetizes via Pro / sister products.
   const showNetwork = canAttemptNetwork && networkLoaded;
@@ -55,7 +61,7 @@ export function AdBannerCard({ placement = 'home', className = '' }: AdBannerCar
   // The ref skips a second run of the same placement (React strict mode)
   // so the rotation advances once per real impression.
   useEffect(() => {
-    if (!settingsLoaded || settings.isAdFree || showNetwork) {
+    if (!settingsLoaded || settings.isAdFree || showNetwork || showingWebAd) {
       return;
     }
 
@@ -92,10 +98,23 @@ export function AdBannerCard({ placement = 'home', className = '' }: AdBannerCar
       placement,
       badge: selectedAd.badge,
     });
-  }, [placement, settings.isAdBlocked, settings.isAdFree, settingsLoaded, showNetwork]);
+  }, [placement, settings.isAdBlocked, settings.isAdFree, settingsLoaded, showNetwork, showingWebAd]);
 
   if (!settingsLoaded || settings.isAdFree) {
     return null;
+  }
+
+  if (webUnit) {
+    return (
+      <View className={className}>
+        <WebAdSlot
+          client={webUnit.client}
+          unitId={webUnit.slot}
+          placement={placement}
+          onUnavailable={onNetworkUnavailable}
+        />
+      </View>
+    );
   }
 
   const handleAction = () => {
