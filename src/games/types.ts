@@ -14,6 +14,7 @@ export type GameCategory = (typeof GAME_CATEGORIES)[number];
 
 export interface GamePreset {
   category: GameCategory;
+  guide?: GameGuide;
   aliases?: readonly string[];
   scoringProfile?: ScoringProfile;
   id: string;
@@ -24,4 +25,14 @@ export interface GamePreset {
   roundScoringType: RoundScoringType;
   defaultTargetScore?: number;
   badgeText: string;
+}
+
+export interface GameGuide {
+  setup: string;
+  play: string;
+  scoring: string;
+  example: string;
+  finish: string;
+  tip?: string;
+  source: { kind: 'publisher' | 'reference'; name: string; url: string };
 }

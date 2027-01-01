@@ -1,5 +1,7 @@
+import { guide } from '../guides/uno';
 import type { GamePreset } from '../types';
 export const uno: GamePreset = {
+  guide,
   category: 'Cards',
   id: 'uno',
   scoringProfile: {

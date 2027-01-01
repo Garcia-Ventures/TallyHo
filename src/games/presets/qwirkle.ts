@@ -1,9 +1,11 @@
+import { guide } from '../guides/qwirkle';
 import type { GamePreset } from '../types';
 export const qwirkle: GamePreset = {
+  guide,
   category: 'Tiles',
   id: 'qwirkle',
   name: 'Qwirkle',
-  description: 'Match colors and shapes. Every player logs tile points each round.',
+  description: 'Build intersecting lines by color or shape. Finish a line of six for a bonus.',
   icon: '🟧',
   scoringMode: 'RACE_HIGH',
   roundScoringType: 'EVERY_PLAYER',

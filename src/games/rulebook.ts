@@ -2,7 +2,8 @@ import { findGamePreset } from './catalog';
 
 export function getRulebook(presetId?: string) {
   const preset = findGamePreset(presetId);
-  if (!preset || preset.category === 'Custom') return null;
+  if (!preset?.guide) return null;
+  const { guide } = preset;
   const entry =
     preset.scoringProfile?.instructions ??
     (preset.roundScoringType === 'EVERY_PLAYER'
@@ -13,18 +14,27 @@ export function getRulebook(presetId?: string) {
   return {
     name: preset.name,
     id: preset.id,
+    source: guide.source,
     sections: [
       { title: 'Goal', body: preset.description },
-      { title: 'Recording scores', body: entry },
+
+      { title: 'Setup', body: guide.setup },
+      { title: 'How to play', body: guide.play },
+      { title: 'Scoring', body: guide.scoring },
+      { title: 'Scoring example', body: guide.example },
+      { title: 'Winning', body: guide.finish },
+      { title: 'Recording scores in TallyHo', body: [entry, guide.tip].filter(Boolean).join(' ') },
       {
         title: 'Finishing a match',
         body: [
-          target ? `The preset target is ${target} points.` : '',
-          `When any player reaches the target, the ${leader} total wins.`,
-          'Change the target during setup or leave it blank to end the match manually.',
+          target ? `Preset target • ${target} points` : '',
+          `TallyHo checks after each entry. When anyone reaches the target, the ${leader} total wins.`,
+          preset.roundScoringType === 'EVERY_PLAYER'
+            ? 'To count the whole final round before deciding the winner, leave the target blank in setup and end manually.'
+            : 'Leave the target blank in setup to end manually.',
         ]
           .filter(Boolean)
-          .join(' '),
+          .join('\n'),
       },
     ],
   };

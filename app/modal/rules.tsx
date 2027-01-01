@@ -1,6 +1,7 @@
 import { Text } from '@gv-tech/ui-native';
 import { useLocalSearchParams } from 'expo-router';
 
+import { RuleSource } from '../../src/components/RuleSource';
 import { ScreenContainer } from '../../src/components/ScreenContainer';
 import { MarkerLabel } from '../../src/components/stationery/MarkerLabel';
 import { PaperCard } from '../../src/components/stationery/PaperCard';
@@ -26,6 +27,7 @@ export default function RulesRoute() {
               </Text>
             </PaperCard>
           ))}
+          <RuleSource key={book.id} source={book.source} />
         </>
       ) : (
         <Text style={{ color: ink }}>No rulebook is available for this game.</Text>

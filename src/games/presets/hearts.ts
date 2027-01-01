@@ -1,5 +1,7 @@
+import { guide } from '../guides/hearts';
 import type { GamePreset } from '../types';
 export const hearts: GamePreset = {
+  guide,
   category: 'Cards',
   id: 'hearts',
   name: 'Hearts',
