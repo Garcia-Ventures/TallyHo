@@ -3,12 +3,20 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { GAME_PRESETS } from '../games/catalog';
+import {
+  type GameSetup,
+  createDraft,
+  selectPreset,
+  validateDraft,
+  addPendingPlayer,
+  addToRoster,
+  buildGameSetup,
+} from '../games/setup';
 import type { GamePreset } from '../games/types';
 import { useTallyHoTheme } from '../hooks/useTallyHoTheme';
 import { nativeSound } from '../services/audio';
 import { usePlayerLibraryStore } from '../stores/usePlayerLibraryStore';
-import type { Player, RoundScoringType, ScoringMode } from '../types/game';
-import { PLAYER_COLORS } from '../types/game';
+import type { Player } from '../types/game';
 import { generateId } from '../utils/uuid';
 import { ScreenContainer } from './ScreenContainer';
 import { MarkerButton } from './stationery/MarkerButton';
@@ -17,89 +25,41 @@ import { PaperCard } from './stationery/PaperCard';
 
 interface GameSetupModalProps {
   preset: GamePreset | null;
-  onStartGame: (setup: {
-    name: string;
-    presetId?: string;
-    scoringMode: ScoringMode;
-    roundScoringType: RoundScoringType;
-    targetScore?: number;
-    players: Player[];
-  }) => void;
+  onStartGame: (setup: GameSetup) => void;
 }
 
-export const GameSetupModal: React.FC<GameSetupModalProps> = ({ preset, onStartGame }) => {
-  const [selectedPresetId, setSelectedPresetId] = useState<string | undefined>(preset?.id);
-  const [matchName, setMatchName] = useState(preset?.name || 'Friday Game Night');
-  const [scoringMode, setScoringMode] = useState<ScoringMode>(preset?.scoringMode || 'RACE_HIGH');
-  const [roundScoringType, setRoundScoringType] = useState<RoundScoringType>(
-    preset?.roundScoringType || 'EVERY_PLAYER',
-  );
-  const [targetScoreStr, setTargetScoreStr] = useState(
-    preset?.defaultTargetScore ? String(preset.defaultTargetScore) : '100',
-  );
-  const [players, setPlayers] = useState<Player[]>([
-    { id: 'p1', name: 'Player 1', initials: 'P1', color: PLAYER_COLORS[0].hex },
-    { id: 'p2', name: 'Player 2', initials: 'P2', color: PLAYER_COLORS[1].hex },
-  ]);
-  const [newPlayerName, setNewPlayerName] = useState('');
+const createPlayerId = () => generateId('p');
 
+export const GameSetupModal: React.FC<GameSetupModalProps> = ({ preset, onStartGame }) => {
+  const [draft, setDraft] = useState(() => createDraft(preset));
+  const { matchName, targetScoreStr, newPlayerName, players } = draft;
   const library = usePlayerLibraryStore((state) => state.players);
   const rememberRoster = usePlayerLibraryStore((state) => state.rememberRoster);
-  const rosterNames = new Set(players.map((player) => player.name.toLowerCase()));
-  const available = library.filter((player) => !rosterNames.has(player.name.toLowerCase()));
-  const name = newPlayerName.trim();
-  const duplicate = rosterNames.has(name.toLowerCase());
-  const target = targetScoreStr.trim();
-  const targetScore = target ? Number(target) : undefined;
-  const invalidTarget =
-    targetScore !== undefined && (!/^\d+$/.test(target) || !Number.isSafeInteger(targetScore) || targetScore < 1);
-  const canStart = !invalidTarget && !duplicate && (players.length > 0 || Boolean(name));
-
-  const pendingPlayer = (): Player => {
-    const saved = available.find((player) => player.name.toLowerCase() === name.toLowerCase());
-    if (saved) return saved;
-    const color = PLAYER_COLORS[players.length % PLAYER_COLORS.length].hex;
-    return { id: generateId('p'), name, initials: name.slice(0, 2).toUpperCase(), color };
-  };
+  const { available, name, duplicate, invalidTarget, canStart } = validateDraft(draft, library);
 
   const addPlayer = (player: Player) => {
     nativeSound.playKeypadTap();
-    setPlayers((prev) => (prev.some((entry) => entry.id === player.id) ? prev : [...prev, player]));
-    if (player.name.toLowerCase() === name.toLowerCase()) setNewPlayerName('');
+    setDraft((prev) => addToRoster(prev, player));
   };
-
   const handleAddPlayer = () => {
-    if (name && !duplicate) addPlayer(pendingPlayer());
+    const next = addPendingPlayer(draft, library, createPlayerId);
+    if (next === draft) return;
+    nativeSound.playKeypadTap();
+    setDraft(next);
   };
-
   const handleRemovePlayer = (id: string) => {
     nativeSound.playUndo();
-    setPlayers((prev) => prev.filter((p) => p.id !== id));
+    setDraft((prev) => ({ ...prev, players: prev.players.filter((player) => player.id !== id) }));
   };
-
-  const handleSelectPreset = (p: GamePreset) => {
+  const handleSelectPreset = (selected: GamePreset) => {
     nativeSound.playPresetSelect();
-    setSelectedPresetId(p.id);
-    setMatchName(p.name);
-    setScoringMode(p.scoringMode);
-    setRoundScoringType(p.roundScoringType);
-    if (p.defaultTargetScore) {
-      setTargetScoreStr(String(p.defaultTargetScore));
-    }
+    setDraft((prev) => selectPreset(prev, selected));
   };
-
   const handleStart = () => {
-    if (!canStart) return;
-    const roster = name ? [...players, pendingPlayer()] : players;
-    rememberRoster(roster);
-    onStartGame({
-      name: matchName.trim() || 'Game Night',
-      presetId: selectedPresetId,
-      scoringMode,
-      roundScoringType,
-      targetScore,
-      players: roster,
-    });
+    const setup = buildGameSetup(draft, library, createPlayerId);
+    if (!setup) return;
+    rememberRoster(setup.players);
+    onStartGame(setup);
   };
 
   const { ink, card, paper, rule, marginInk, marker, markerInk } = useTallyHoTheme();
@@ -123,7 +83,7 @@ export const GameSetupModal: React.FC<GameSetupModalProps> = ({ preset, onStartG
             contentContainerStyle={{ gap: 10, paddingRight: 12 }}
           >
             {GAME_PRESETS.map((p) => {
-              const isSelected = selectedPresetId === p.id;
+              const isSelected = draft.preset?.id === p.id;
               return (
                 <Pressable
                   key={p.id}
@@ -162,7 +122,7 @@ export const GameSetupModal: React.FC<GameSetupModalProps> = ({ preset, onStartG
               accessibilityLabel="Match Name"
               style={fieldStyle}
               value={matchName}
-              onChangeText={setMatchName}
+              onChangeText={(value: string) => setDraft((prev) => ({ ...prev, matchName: value }))}
               className="h-auto min-h-12 rounded-lg px-3 text-base shadow-none"
               placeholder="e.g. Scrabble Finals"
               placeholderTextColor={marginInk}
@@ -178,7 +138,7 @@ export const GameSetupModal: React.FC<GameSetupModalProps> = ({ preset, onStartG
               accessibilityLabel="Target Winning Score"
               style={fieldStyle}
               value={targetScoreStr}
-              onChangeText={setTargetScoreStr}
+              onChangeText={(value: string) => setDraft((prev) => ({ ...prev, targetScoreStr: value }))}
               keyboardType="numeric"
               className="h-auto min-h-12 rounded-lg px-3 text-base shadow-none"
               placeholder="No target"
@@ -249,7 +209,7 @@ export const GameSetupModal: React.FC<GameSetupModalProps> = ({ preset, onStartG
                 accessibilityLabel="Player name"
                 style={fieldStyle}
                 value={newPlayerName}
-                onChangeText={setNewPlayerName}
+                onChangeText={(value: string) => setDraft((prev) => ({ ...prev, newPlayerName: value }))}
                 onSubmitEditing={handleAddPlayer}
                 returnKeyType="done"
                 placeholder="Add player name..."

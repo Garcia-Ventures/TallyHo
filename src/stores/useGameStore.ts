@@ -1,10 +1,11 @@
 import { create } from 'zustand';
 
 import { resolveCreationMode } from '../games/scoringProfile';
+import type { GameSetup } from '../games/setup';
 import { applyScore, finishManually } from '../games/transitions';
 import { trackEvent } from '../services/analytics';
 import { storage } from '../services/storage';
-import type { GameSession, Player, Round, RoundScore, RoundScoringType, ScoringMode } from '../types/game';
+import type { GameSession, Player, Round, RoundScore } from '../types/game';
 import { logError } from '../utils/logger';
 import { trackMatchEvent } from '../utils/sentry';
 import { generateId } from '../utils/uuid';
@@ -17,14 +18,7 @@ interface GameState {
   // Actions
   loadInitialData: () => void;
   setIsPlayMode: (isPlay: boolean) => void;
-  createGame: (setup: {
-    name: string;
-    presetId?: string;
-    scoringMode: ScoringMode;
-    roundScoringType: RoundScoringType;
-    targetScore?: number;
-    players: Player[];
-  }) => void;
+  createGame: (setup: GameSetup) => void;
   submitRoundScore: (score: RoundScore) => { hasWinner: boolean; winnerId: string };
   reorderPlayers: (players: Player[]) => void;
   updateRounds: (rounds: Round[]) => void;
