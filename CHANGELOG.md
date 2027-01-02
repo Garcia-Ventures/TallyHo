@@ -5,6 +5,62 @@ All notable changes to the TallyHo project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.0](https://github.com/Garcia-Ventures/TallyHo/compare/tally-ho-v1.8.0...tally-ho-v1.9.0) (2027-01-02)
+
+
+### Features
+
+* **adsense:** add approval-gated web advertising ([#116](https://github.com/Garcia-Ventures/TallyHo/issues/116)) ([def9c13](https://github.com/Garcia-Ventures/TallyHo/commit/def9c136975b56eabb2cc5733fdc5b5da1c93983))
+* **branding:** generate launcher icons and splash assets from shared vector paths ([1bb8350](https://github.com/Garcia-Ventures/TallyHo/commit/1bb83501191db89d82ad4ef8797bbbadcd0a278b))
+* **branding:** refresh Play Store artwork and lifetime product emblem ([e4a6297](https://github.com/Garcia-Ventures/TallyHo/commit/e4a629758d38590f26b79bc5574f6c23dc519ffa))
+* **branding:** replace in-app raster logos with theme-aware SVG artwork ([faa4301](https://github.com/Garcia-Ventures/TallyHo/commit/faa43017bd143d1de548da43388a1b2df413ff16))
+* **feedback:** accept game requests with rules from settings and library ([6e99ca3](https://github.com/Garcia-Ventures/TallyHo/commit/6e99ca392637e3ecb169eb922faf02513c206797))
+* **games:** add a searchable library with categories and alternate names ([828724e](https://github.com/Garcia-Ventures/TallyHo/commit/828724e5ad7919cb9c66924770a901a8b719b13f))
+* **games:** add offline play instructions and verified rule sources ([cfa295f](https://github.com/Garcia-Ventures/TallyHo/commit/cfa295f2da4ad714afc81f4841676718b28336db))
+* **games:** open offline scoring guides from library setup and matches ([8b08d53](https://github.com/Garcia-Ventures/TallyHo/commit/8b08d53498a59a6e1a9fb50205fa3a73597b2dcf))
+* **motion:** draw a marker underline on round advances and victory ([0d5019d](https://github.com/Garcia-Ventures/TallyHo/commit/0d5019d9b6e85a7ef2765dce620454d646dd87bd))
+* **ui:** extend paper and ink styling to scoreboard and play mode ([c83be3f](https://github.com/Garcia-Ventures/TallyHo/commit/c83be3fd0986c157fb0a124a9cb1af28fa3c252d))
+* **ui:** improve plan selection and restore dialog readability ([a51a389](https://github.com/Garcia-Ventures/TallyHo/commit/a51a38974afaebf82983db60094dd7cecce8ba31))
+* **ui:** introduce paper and ink styling with reusable highlighter components ([141994a](https://github.com/Garcia-Ventures/TallyHo/commit/141994a8cdd9942caad1a3d89f84a8ac3a752f4d))
+* **ui:** refresh game setup with stationery styling and highlighted rulebooks ([bd3c7d2](https://github.com/Garcia-Ventures/TallyHo/commit/bd3c7d2ad351908f8b1e0244dd81930ae5859b2b))
+* **ui:** refresh home screen with stationery-inspired presets and match history ([d056dd9](https://github.com/Garcia-Ventures/TallyHo/commit/d056dd95ef4e6c1b2cf3c652020a691131168d40))
+* **ui:** refresh privacy sections and simplify crash recovery ([00f1fe5](https://github.com/Garcia-Ventures/TallyHo/commit/00f1fe56875673e830b5ffcd629f9a291752a6dc))
+* **ui:** refresh score entry and history with ruled paper layouts ([f7d09c5](https://github.com/Garcia-Ventures/TallyHo/commit/f7d09c5b1efc8707e78ce7c32f6c0f8264057f86))
+* **ui:** refresh victory podium and match highlights with stationery styling ([640d244](https://github.com/Garcia-Ventures/TallyHo/commit/640d244985eed68412f8ebd9b692e9eee2767033))
+* **ui:** restyle settings and unify theme selection controls ([987dbaf](https://github.com/Garcia-Ventures/TallyHo/commit/987dbaf8d95ba59552162349d13907af4f6445a8))
+
+
+### Bug Fixes
+
+* **branding:** prevent native accessibility props from leaking into SVG DOM ([7804d2a](https://github.com/Garcia-Ventures/TallyHo/commit/7804d2a95958089983aea410e098b962781f7a9a))
+* **motion:** make scorecard flips interruptible and accessible ([7387a97](https://github.com/Garcia-Ventures/TallyHo/commit/7387a979e8ef28654319d4cf5f49e035c3a2280f))
+* **motion:** prevent duplicate confetti and respect reduced motion ([5d740f0](https://github.com/Garcia-Ventures/TallyHo/commit/5d740f0f73f1554983102f0581c5606ae2f7afcd))
+* **navigation:** fall back to a valid route when modal history is empty ([1de7adb](https://github.com/Garcia-Ventures/TallyHo/commit/1de7adbaed3bbd3464c89ebfe7d9904b8996b469))
+* **theme:** follow GVTech theme overrides on web while preserving native Appearance ([030d66f](https://github.com/Garcia-Ventures/TallyHo/commit/030d66f98d24cfcea97cff25b59c71dbbd564ba5))
+* update Uno game mechanics to reflect scoring changes and improve UI elements ([bda41b9](https://github.com/Garcia-Ventures/TallyHo/commit/bda41b9df8d5ad6b1f3aac629a855e5b42333968))
+* **web:** restore layout utility precedence over React Native Web defaults ([236ae68](https://github.com/Garcia-Ventures/TallyHo/commit/236ae6840faac6b53b9098213890726b027634ab))
+
+
+### Documentation
+
+* add design implementation plan and concept images for TallyHo refresh ([67591ea](https://github.com/Garcia-Ventures/TallyHo/commit/67591ea241e27ebdd57875263696ccf77e6e0761))
+
+
+### Code Refactoring
+
+* **games:** extract setup state and roster validation from the modal ([5714e2f](https://github.com/Garcia-Ventures/TallyHo/commit/5714e2fdf7c89ecf88fdee30d5a8141164b06af8))
+* **games:** isolate scoring and match completion from store effects ([2f6c77b](https://github.com/Garcia-Ventures/TallyHo/commit/2f6c77bfd3abfe0b294991be1f579c6fda0163f1))
+* **games:** organize presets into a typed catalog with stable IDs ([bf75e6f](https://github.com/Garcia-Ventures/TallyHo/commit/bf75e6fccca86043399baf35146e98777dccb228))
+* **games:** resolve scoring and play behavior from preset profiles ([ea95fde](https://github.com/Garcia-Ventures/TallyHo/commit/ea95fde563b266952ab74bad62bb88fc567f31f7))
+* **games:** share match summaries across home and history ([482b965](https://github.com/Garcia-Ventures/TallyHo/commit/482b965e12bf8d4442bd388c199e1466e4e9469d))
+* **theme:** centralize theme resolution across navigation and headers ([f276cff](https://github.com/Garcia-Ventures/TallyHo/commit/f276cffc51401d08bf1cce59f82b3bbf1401c108))
+
+
+### Build System
+
+* **deps:** update dependencies ([5c31360](https://github.com/Garcia-Ventures/TallyHo/commit/5c31360c13c8d30e832dc450d7d031f125ca16ee))
+* **deps:** update expo and rn ([4ea912b](https://github.com/Garcia-Ventures/TallyHo/commit/4ea912b0c75286be15b5c88df82b4d9f763f27c5))
+
 ## [1.8.0](https://github.com/Garcia-Ventures/TallyHo/compare/tally-ho-v1.7.4...tally-ho-v1.8.0) (2026-12-23)
 
 
