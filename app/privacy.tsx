@@ -174,10 +174,12 @@ export default function PrivacyPolicyScreen() {
                 <Text className="text-foreground mb-1 text-xs font-bold">No Cross-App Ad Profile</Text>
                 <Text className="text-muted-foreground text-xs leading-5 font-medium">
                   The Android app may show a non-personalized banner from Google AdMob on the home screen and the
-                  game-over sheet. The scoring table does not show ads. We do not request your Advertising ID (GAID or
-                  IDFA), we do not show an App Tracking prompt, and we do not build a cross-app ad profile. iOS and web
-                  do not request network ads. TallyHo Pro and the ad-blocker setting hide network ads. Scores, players,
-                  and presets stay on this device and are not sent to AdMob.
+                  game-over sheet. The web app may show Google AdSense display ads on the home screen and game-over
+                  screen after applicable consent choices and site approval. The scoring table does not show ads. We do
+                  not request your Advertising ID (GAID or IDFA), we do not show an App Tracking prompt, and we do not
+                  build a cross-app ad profile. iOS keeps house advertisements only. TallyHo Pro and the ad-blocker
+                  setting hide network ads. Scores, players, and presets stay on this device and are not sent to
+                  advertising providers.
                 </Text>
               </View>
             </View>
@@ -239,10 +241,17 @@ export default function PrivacyPolicyScreen() {
               </View>
 
               <View className="border-border/60 flex-row border-b p-3">
-                <Text className="text-foreground w-1/4 text-xs font-bold">Advertising</Text>
+                <Text className="text-foreground w-1/4 text-xs font-bold">Android ads</Text>
                 <Text className="text-muted-foreground w-1/4 text-xs">Device info, coarse location</Text>
                 <Text className="text-muted-foreground w-1/4 text-xs">Non-personalized Android banner</Text>
                 <Text className="text-chip-sage w-1/4 text-xs font-bold">Google AdMob. No Advertising ID</Text>
+              </View>
+
+              <View className="border-border/60 flex-row border-b p-3">
+                <Text className="text-foreground w-1/4 text-xs font-bold">Web ads</Text>
+                <Text className="text-muted-foreground w-1/4 text-xs">Page URL, IP address, cookies</Text>
+                <Text className="text-muted-foreground w-1/4 text-xs">Ad delivery and measurement</Text>
+                <Text className="text-chip-sage w-1/4 text-xs font-bold">Google AdSense</Text>
               </View>
 
               <View className="flex-row p-3">
@@ -341,6 +350,22 @@ export default function PrivacyPolicyScreen() {
                 optional reply email, and app version are transmitted securely to Formspree (
                 <Text className="text-foreground font-bold">https://formspree.io</Text>) over TLS 1.3 encryption solely
                 to process your inquiry.
+              </Text>
+            </View>
+
+            <View className="border-border bg-popover gap-2 rounded-xl border p-4">
+              <View className="flex-row items-center gap-2">
+                <Globe size={16} color={marginInk} />
+                <Text className="text-foreground text-xs font-bold">Google AdSense (web ads)</Text>
+              </View>
+              <Text className="text-muted-foreground text-xs leading-5 font-medium">
+                When web ads are enabled, your browser may share the page URL and your IP address with Google. Depending
+                on your consent choices and browser settings, Google may use cookies to deliver, personalize and measure
+                ads. Learn how Google uses information from partner sites at{' '}
+                <Text selectable className="text-foreground font-bold">
+                  https://policies.google.com/technologies/partner-sites
+                </Text>
+                .
               </Text>
             </View>
 

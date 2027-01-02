@@ -1,6 +1,6 @@
 # How to ship AdMob banners
 
-Android shows a non-personalized Google AdMob banner on the home screen and the game-over sheet. iOS and web keep the house-ad card. Pro (`isAdFree`) and the ad-blocker toggle hide the network banner. While consent/SDK init runs, and on a no-fill, a consent denial, or a missing production unit, the slot keeps the house-ad rotation in `AD_CONFIG.houseAds` so the placement stays monetized.
+Android shows a non-personalized Google AdMob banner on the home screen and the game-over sheet. Web can show Google AdSense display ads on the same placements after site approval, privacy messaging, and production configuration. iOS keeps the house-ad card. Pro (`isAdFree`) and the ad-blocker toggle hide the network banner. While consent/SDK init runs, and on a no-fill, a consent denial, or a missing production unit, the slot keeps the house-ad rotation in `AD_CONFIG.houseAds` so the placement stays monetized.
 
 The scoring screen never mounts `AdBannerCard`.
 
@@ -62,9 +62,26 @@ Do this only after the account is active. Do not submit an iOS binary that still
 8. In App Store Connect, declare third-party ads in the age rating, stay out of the Kids category, and fill App Privacy from [Google's SDK disclosure](https://developers.google.com/admob/ios/privacy). Do not mark the data as used to track the user while IDFA stays off. Point the privacy URL at the republished policy (version 1.3.0 or later).
 9. Publish the same `app-ads.txt` line on the website listed in App Store Connect. One file on `gventureshq.com` covers both stores when both listings use that host.
 
-## Web
+## Web AdSense
 
-Do not add AdMob or AdSense to the Expo web app. Web keeps house ads.
+The web export uses `src/components/AdSenseSlot.web.tsx`. Native builds resolve the no-op `AdSenseSlot.tsx`; the Android AdMob implementation is unchanged.
+
+AdSense is disabled by default. Set these Expo web build variables only after Google approves the site and the required privacy/consent messages are configured in AdSense:
+
+- `EXPO_PUBLIC_ADSENSE_ENABLED=true`
+- `EXPO_PUBLIC_ADSENSE_SITE_READY=true`
+- `EXPO_PUBLIC_ADSENSE_CONSENT_CONFIGURED=true`
+- `EXPO_PUBLIC_ADSENSE_PUBLISHER_ID=ca-pub-2441210659621996`
+- `EXPO_PUBLIC_ADSENSE_HOME_SLOT=<numeric slot ID>`
+- `EXPO_PUBLIC_ADSENSE_GAME_OVER_SLOT=<numeric slot ID>`
+
+The readiness flags are deployment gates, not a substitute for configuring Google's consent messages. Review Google's certified CMP requirements and privacy disclosures before production requests. Do not set these flags in development or preview.
+
+Keep Auto ads off for this site so Google does not insert placements outside the two explicit slots. Disable **Fill empty in-page ads** if every no-fill should return to house ads. The app leaves [optimized units](https://support.google.com/adsense/answer/10762946) under Google's control.
+
+The web slot loads Google's script only for a non-Pro user with the ad-blocker preference off. The slot is visible while loading. An unfilled slot, blocked script, or 15-second timeout switches back to the existing house-ad rotation. The slot is never hidden behind a house ad. The scoring table remains ad-free. OpenPanel records provider request, fill, and unavailable events; AdSense click tracking is intentionally not instrumented.
+
+Verify that `tallyho.gventureshq.com` is covered/approved in the AdSense Sites UI before setting `EXPO_PUBLIC_ADSENSE_SITE_READY=true`; do not assume root-domain approval automatically approves every subdomain. The publisher authorization file is `public/ads.txt`, separate from native `app-ads.txt`.
 
 ## Store forms that ship with the Android binary
 
