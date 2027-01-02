@@ -175,10 +175,11 @@ export default function PrivacyPolicyScreen() {
                 <Text className="text-muted-foreground text-xs leading-5 font-medium">
                   The Android app may show a non-personalized banner from Google AdMob on the home screen and the
                   game-over sheet. The web app may show Google AdSense display ads on the home screen and game-over
-                  screen after applicable consent choices and site approval. The scoring table does not show ads. We do not
-                  request your Advertising ID (GAID or IDFA), we do not show an App Tracking prompt, and we do not build a
-                  cross-app ad profile. iOS keeps house advertisements only. TallyHo Pro and the ad-blocker setting hide
-                  network ads. Scores, players, and presets stay on this device and are not sent to advertising providers.
+                  screen after applicable consent choices and site approval. The scoring table does not show ads. We do
+                  not request your Advertising ID (GAID or IDFA), we do not show an App Tracking prompt, and we do not
+                  build a cross-app ad profile. iOS keeps house advertisements only. TallyHo Pro and the ad-blocker
+                  setting hide network ads. Scores, players, and presets stay on this device and are not sent to
+                  advertising providers.
                 </Text>
               </View>
             </View>

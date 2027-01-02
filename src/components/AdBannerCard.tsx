@@ -42,8 +42,9 @@ export function AdBannerCard({ placement = 'home', className = '' }: AdBannerCar
         EXPO_PUBLIC_ADMOB_BANNER_ANDROID: process.env.EXPO_PUBLIC_ADMOB_BANNER_ANDROID,
       })
     : null;
+  const webPlacement = placement === 'settings' ? null : placement;
   const adSenseSlot =
-    Platform.OS === 'web' && adsenseAdsSupported && placement !== 'settings'
+    Platform.OS === 'web' && adsenseAdsSupported && webPlacement
       ? resolveAdSenseSlotConfig(
           {
             EXPO_PUBLIC_ADSENSE_ENABLED: process.env.EXPO_PUBLIC_ADSENSE_ENABLED,
@@ -53,28 +54,14 @@ export function AdBannerCard({ placement = 'home', className = '' }: AdBannerCar
             EXPO_PUBLIC_ADSENSE_HOME_SLOT: process.env.EXPO_PUBLIC_ADSENSE_HOME_SLOT,
             EXPO_PUBLIC_ADSENSE_GAME_OVER_SLOT: process.env.EXPO_PUBLIC_ADSENSE_GAME_OVER_SLOT,
           },
-          placement,
+          webPlacement,
         )
       : null;
-  const canAttemptNative =
-    settingsLoaded &&
-    !settings.isAdFree &&
-    !settings.isAdBlocked &&
-    nativeAdsSupported &&
-    Boolean(unitId) &&
-    !networkUnavailable;
-  const canAttemptWeb =
-    settingsLoaded &&
-    !settings.isAdFree &&
-    !settings.isAdBlocked &&
-    Platform.OS === 'web' &&
-    adsenseAdsSupported &&
-    Boolean(adSenseSlot) &&
-    !networkUnavailable;
+  const eligible = settingsLoaded && !settings.isAdFree && !settings.isAdBlocked && !networkUnavailable;
+  const canAttemptNative = eligible && nativeAdsSupported && Boolean(unitId);
   const showNetwork = canAttemptNative && networkLoaded;
-  // AdSense must stay visible while its request is pending; never hide it behind
-  // a house ad. A no-fill, blocked script, or timeout switches to the house card.
-  const showWebNetwork = canAttemptWeb;
+  // Keep a pending web slot visible until the provider reports no fill or times out.
+  const showWebNetwork = eligible && Boolean(adSenseSlot);
   const showHouseAd = !showNetwork && !showWebNetwork;
 
   // Select ad content on mount & track impression.
@@ -170,7 +157,7 @@ export function AdBannerCard({ placement = 'home', className = '' }: AdBannerCar
         </View>
       ) : null}
 
-      {showWebNetwork && adSenseSlot ? (
+      {showWebNetwork && adSenseSlot && webPlacement ? (
         <Card className="border-border bg-card overflow-visible rounded-2xl border p-5 shadow-xs">
           <CardContent className="gap-3.5 p-0">
             <View className="flex-row items-center justify-between">
@@ -182,9 +169,8 @@ export function AdBannerCard({ placement = 'home', className = '' }: AdBannerCar
             <AdSenseSlot
               publisherId={adSenseSlot.publisherId}
               slotId={adSenseSlot.slotId}
-              placement={placement}
+              placement={webPlacement}
               onUnavailable={onNetworkUnavailable}
-              onLoaded={onNetworkLoaded}
             />
           </CardContent>
         </Card>

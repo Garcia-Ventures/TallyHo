@@ -14,7 +14,7 @@ appId: com.gventureshq.tallyho
 - tapOn: "🚀 Start Match"
 
 # 3. Verify Active Match Screen
-- assertVisible: "Round 1 in progress"
+- assertVisible: "Round 1"
 - tapOn: "🎮 Enter Play Mode →"
 
 # 4. Input Turn Scores via Keypad

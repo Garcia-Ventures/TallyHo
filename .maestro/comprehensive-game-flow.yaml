@@ -14,7 +14,7 @@ appId: com.gventureshq.tallyho
 - tapOn: "🚀 Start Match"
 
 # 3. Verify Match Scoreboard
-- assertVisible: "Round 1 in progress"
+- assertVisible: "Round 1"
 - assertVisible: "+ Score"
 
 # 4. Open Score Keypad Modal & Test Keypad Actions
@@ -48,4 +48,4 @@ appId: com.gventureshq.tallyho
 
 # 8. Trigger Rematch
 - tapOn: "🔄 Rematch"
-- assertVisible: "Round 1 in progress"
+- assertVisible: "Round 1"

@@ -18,10 +18,7 @@ export interface AdSenseSlotConfig {
  * Network ads stay off until the site is approved, consent messages are
  * published, and the production feature flag is explicitly enabled.
  */
-export function resolveAdSenseSlotConfig(
-  env: AdSenseEnv,
-  placement: AdSensePlacement,
-): AdSenseSlotConfig | null {
+export function resolveAdSenseSlotConfig(env: AdSenseEnv, placement: AdSensePlacement): AdSenseSlotConfig | null {
   if (
     env.EXPO_PUBLIC_ADSENSE_ENABLED !== 'true' ||
     env.EXPO_PUBLIC_ADSENSE_SITE_READY !== 'true' ||

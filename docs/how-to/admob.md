@@ -77,7 +77,9 @@ AdSense is disabled by default. Set these Expo web build variables only after Go
 
 The readiness flags are deployment gates, not a substitute for configuring Google's consent messages. Review Google's certified CMP requirements and privacy disclosures before production requests. Do not set these flags in development or preview.
 
-The web slot loads Google's script only for a non-Pro user with the ad-blocker preference off. A filled slot replaces the house card. An unfilled slot, blocked script, or 15-second timeout switches back to the existing house-ad rotation. The slot is never hidden behind a house ad. The scoring table remains ad-free. OpenPanel records provider request, fill, and unavailable events; AdSense click tracking is intentionally not instrumented.
+Keep Auto ads off for this site so Google does not insert placements outside the two explicit slots. Disable **Fill empty in-page ads** if every no-fill should return to house ads. The app leaves [optimized units](https://support.google.com/adsense/answer/10762946) under Google's control.
+
+The web slot loads Google's script only for a non-Pro user with the ad-blocker preference off. The slot is visible while loading. An unfilled slot, blocked script, or 15-second timeout switches back to the existing house-ad rotation. The slot is never hidden behind a house ad. The scoring table remains ad-free. OpenPanel records provider request, fill, and unavailable events; AdSense click tracking is intentionally not instrumented.
 
 Verify that `tallyho.gventureshq.com` is covered/approved in the AdSense Sites UI before setting `EXPO_PUBLIC_ADSENSE_SITE_READY=true`; do not assume root-domain approval automatically approves every subdomain. The publisher authorization file is `public/ads.txt`, separate from native `app-ads.txt`.
 

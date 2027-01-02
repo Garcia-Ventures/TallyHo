@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 
 import { trackEvent } from '../services/analytics';
-import type { AdSensePlacement } from '../constants/adsense';
 import type { AdSenseSlotProps } from './AdSenseSlot';
 
 export type { AdSenseSlotProps };
@@ -15,58 +14,25 @@ declare global {
 }
 
 const AD_STATUS_TIMEOUT_MS = 15000;
-let scriptPromise: Promise<void> | null = null;
 
-function loadAdSenseScript(publisherId: string): Promise<void> {
-  if (typeof window === 'undefined' || typeof document === 'undefined') {
-    return Promise.reject(new Error('AdSense requires a browser environment.'));
-  }
-
-  const existingScript = document.querySelector<HTMLScriptElement>('script[src*="pagead/js/adsbygoogle.js"]');
-  if (window.adsbygoogle && existingScript) {
-    return Promise.resolve();
-  }
-  if (scriptPromise) {
-    return scriptPromise;
-  }
-
-  let script = existingScript;
-  scriptPromise = new Promise<void>((resolve, reject) => {
-    if (!script) {
-      script = document.createElement('script');
-      script.async = true;
-      script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${publisherId}`;
-      script.crossOrigin = 'anonymous';
-      script.dataset.adsensePublisher = publisherId;
-    }
-
-    if (script.dataset.loaded === 'true') {
-      resolve();
-      return;
-    }
-
-    script.addEventListener(
-      'load',
-      () => {
-        if (script) script.dataset.loaded = 'true';
-        resolve();
-      },
-      { once: true },
-    );
-    script.addEventListener('error', () => reject(new Error('AdSense script failed to load.')), { once: true });
-
-    if (!script.isConnected) {
-      document.head.appendChild(script);
-    }
-  }).catch((error: unknown) => {
-    if (script && script.dataset.loaded !== 'true') {
-      script.remove();
-    }
-    scriptPromise = null;
-    throw error;
-  });
-
-  return scriptPromise;
+// Share one script across placements without retaining callbacks from unmounted slots.
+function getScript(publisherId: string) {
+  const src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${publisherId}`;
+  const existing = document.querySelector<HTMLScriptElement>(`script[src="${src}"]`);
+  if (existing) return existing;
+  const script = document.createElement('script');
+  script.async = true;
+  script.crossOrigin = 'anonymous';
+  script.src = src;
+  script.addEventListener(
+    'load',
+    () => {
+      script.dataset.loaded = 'true';
+    },
+    { once: true },
+  );
+  script.addEventListener('error', () => script.remove(), { once: true });
+  return script;
 }
 
 /**
@@ -75,31 +41,38 @@ function loadAdSenseScript(publisherId: string): Promise<void> {
  * existing house-ad card in AdBannerCard.
  */
 export function AdSenseSlot({ publisherId, slotId, placement, onUnavailable, onLoaded }: AdSenseSlotProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    if (!container) return undefined;
 
-    let disposed = false;
+    const script = getScript(publisherId);
     let settled = false;
-    let timeoutId: number | undefined;
-    let observer: MutationObserver | undefined;
-
-    const finish = (filled: boolean) => {
-      if (disposed || settled) return;
+    let requested = false;
+    function cleanup() {
       settled = true;
-      observer?.disconnect();
-      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
-
-      if (filled) {
-        trackEvent('ad_provider_fill', { provider: 'adsense', placement });
-        onLoaded?.();
-      } else {
-        trackEvent('ad_provider_unavailable', { provider: 'adsense', placement });
-        onUnavailable();
+      observer.disconnect();
+      window.clearTimeout(timeoutId);
+      script.removeEventListener('load', request);
+      script.removeEventListener('error', unavailable);
+    }
+    function unavailable() {
+      if (settled) return;
+      cleanup();
+      trackEvent('ad_provider_unavailable', { provider: 'adsense', placement });
+      onUnavailable();
+    }
+    function request() {
+      if (settled || requested) return;
+      requested = true;
+      try {
+        trackEvent('ad_provider_request', { provider: 'adsense', placement });
+        (window.adsbygoogle ??= []).push({});
+      } catch {
+        unavailable();
       }
-    };
+    }
 
     const adElement = document.createElement('ins');
     adElement.className = 'adsbygoogle';
@@ -111,31 +84,26 @@ export function AdSenseSlot({ publisherId, slotId, placement, onUnavailable, onL
     adElement.dataset.fullWidthResponsive = 'true';
     container.replaceChildren(adElement);
 
-    observer = new MutationObserver(() => {
-      const status = adElement.getAttribute('data-ad-status');
-      if (status === 'filled') finish(true);
-      if (status === 'unfilled') finish(false);
+    const observer = new MutationObserver(() => {
+      if (settled) return;
+      const status = adElement.dataset.adStatus;
+      if (status === 'unfilled') unavailable();
+      if (status === 'filled' || status === 'unfill-optimized') {
+        cleanup();
+        if (status === 'filled') {
+          trackEvent('ad_provider_fill', { provider: 'adsense', placement });
+          onLoaded?.();
+        }
+      }
     });
     observer.observe(adElement, { attributes: true, attributeFilter: ['data-ad-status'] });
-
-    timeoutId = window.setTimeout(() => finish(false), AD_STATUS_TIMEOUT_MS);
-
-    void loadAdSenseScript(publisherId)
-      .then(() => {
-        if (disposed) return;
-        trackEvent('ad_provider_request', { provider: 'adsense', placement });
-        const queue = window.adsbygoogle ?? [];
-        window.adsbygoogle = queue;
-        queue.push({});
-      })
-      .catch(() => finish(false));
-
-    return () => {
-      disposed = true;
-      observer?.disconnect();
-      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
-    };
+    const timeoutId = window.setTimeout(unavailable, AD_STATUS_TIMEOUT_MS);
+    script.addEventListener('load', request);
+    script.addEventListener('error', unavailable);
+    if (!script.isConnected) document.head.appendChild(script);
+    else if (script.dataset.loaded === 'true' || window.adsbygoogle) queueMicrotask(request);
+    return cleanup;
   }, [onLoaded, onUnavailable, placement, publisherId, slotId]);
 
-  return <div ref={containerRef} className="w-full" style={{ minHeight: 90 }} role="region" aria-label="Advertisement" />;
+  return <section ref={containerRef} className="w-full" style={{ minHeight: 90 }} aria-label="Advertisement" />;
 }
